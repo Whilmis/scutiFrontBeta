@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Scuti - Skills Exchange Platform</title>
+
+    <!-- External Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#06efd0",
+                        "primary-hover": "#00dcb8",
+                        "secondary": "#FFB800",
+                        "scuti-dark": "#020617",
+                        "scuti-midnight": "#0B1121",
+                        "background-dark": "#020617",
+                        "card-border": "rgba(255, 255, 255, 0.08)",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                    boxShadow: {
+                        'neon': '0 0 15px rgba(6, 239, 208, 0.3)',
+                        'neon-hover': '0 0 30px rgba(6, 239, 208, 0.5)',
+                        'neon-border': '0 0 5px rgba(6, 239, 208, 0.5), inset 0 0 5px rgba(6, 239, 208, 0.1)',
+                    }
+                },
+            },
+        }
+    </script>
+    <style type="text/tailwindcss">
+        body {
+            background-color: #020617;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(15, 23, 42, 0.8) 0%, transparent 70%),
+                radial-gradient(circle at 80% 10%, rgba(6, 239, 208, 0.05) 0%, transparent 40%),
+                linear-gradient(180deg, #020617 0%, #0B1121 100%);
+            background-attachment: fixed;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        .glass-header {
+            background: rgba(2, 6, 23, 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.2);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.25);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            background: rgba(51, 65, 85, 0.3);
+            border-color: rgba(255, 255, 255, 0.15);
+        }.skill-bubble {
+            @apply flex flex-col items-start gap-1 p-3 rounded-xl cursor-pointer relative transition-all duration-300;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .skill-bubble:hover {
+            background: rgba(30, 41, 59, 0.6);
+            border-color: rgba(6, 239, 208, 0.4);
+            transform: translateY(-1px);
+        }
+        .skill-bubble.active-teach {
+            background: rgba(6, 239, 208, 0.08);
+            border-color: rgba(6, 239, 208, 0.6);
+            box-shadow: 0 0 15px rgba(6, 239, 208, 0.1);
+        }
+        .skill-bubble.active-learn {
+            background: rgba(56, 189, 248, 0.08);
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+        .dot-bar {
+            @apply flex gap-1 mt-1;
+        }
+        .dot {
+            @apply w-1.5 h-1.5 rounded-full bg-slate-700;
+        }
+        .dot.active {
+            @apply bg-primary;
+            box-shadow: 0 0 5px rgba(6, 239, 208, 0.6);
+        }
+        .input-glass {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.2s;
+        }
+        .input-glass:focus {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: #06efd0;
+            box-shadow: 0 0 0 2px rgba(6, 239, 208, 0.2);
+            outline: none;
+        }
+        .btn-neon {
+            box-shadow: 0 0 15px rgba(6, 239, 208, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn-neon:hover {
+            box-shadow: 0 0 30px rgba(6, 239, 208, 0.5);
+            transform: scale(1.02);
+            background-color: #00dcb8;
+        }.context-menu {
+            @apply absolute top-full left-0 mt-2 w-32 glass-panel rounded-lg overflow-hidden z-20 shadow-2xl border-primary/20;
+            background: rgba(15, 23, 42, 0.95);
+        }
+    </style>
+    <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-router-dom": "https://esm.sh/react-router-dom@^7.12.0"
+  }
+}
+</script>
+    <link rel="stylesheet" href="/index.css">
+</head>
+
+<body class="dark overflow-hidden bg-scuti-dark">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+</body>
+
+</html>

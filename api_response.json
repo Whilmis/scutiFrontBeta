@@ -1,0 +1,75 @@
+{
+  "id": "9e79ce67-7ef8-4cf4-a3c4-f39d8b3216bb",
+  "creatorId": "a2053005-907c-435b-a360-e8b4417883f0",
+  "title": "Prueba",
+  "description": "Prueba",
+  "categoryId": "b9f2bc2a-6292-44a4-90b3-d1ccb073520b",
+  "level": "PROFESSIONAL",
+  "duration": null,
+  "learningOutcomes": [
+    "Prueba"
+  ],
+  "isSwapOpen": true,
+  "price": "0",
+  "currency": "USD",
+  "scheduleType": "FLEXIBLE",
+  "startDate": null,
+  "frequency": "Weekly",
+  "meetingUrl": null,
+  "address": "15, Calle Estrecho de Gibraltar, Quintana, Ciudad Lineal, Madrid, Comunidad de Madrid, 28027, España",
+  "latitude": 40.4368556,
+  "longitude": -3.6415863,
+  "deliveryMode": "IN_PERSON",
+  "type": "IN_PERSON",
+  "status": "PUBLISHED",
+  "coverImage": "https://scuti-avatars-dev.s3.us-east-1.amazonaws.com/courses/covers/1770738406457_688.png",
+  "skillId": "b508befb-807b-4d65-91c4-3ce040251c16",
+  "createdAt": "2026-02-10T15:46:46.384Z",
+  "updatedAt": "2026-02-10T15:49:19.338Z",
+  "averageRating": "0",
+  "reviewCount": 0,
+  "sections": [
+    {
+      "id": "2799eca7-5b4f-42dd-9ddb-45ff2542f932",
+      "title": "Prueba",
+      "order": 1,
+      "courseId": "9e79ce67-7ef8-4cf4-a3c4-f39d8b3216bb",
+      "lessons": [
+        {
+          "id": "73456a75-0e87-46e2-ac3f-915f53da20f3",
+          "title": "Prueba",
+          "order": 1,
+          "sectionId": "2799eca7-5b4f-42dd-9ddb-45ff2542f932",
+          "type": "TEXT",
+          "videoUrl": null,
+          "duration": null,
+          "startDate": null,
+          "meetingUrl": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "summary": "",
+          "isPublished": false,
+          "materials": [
+            {
+              "url": "https://scuti-avatars-dev.s3.us-east-1.amazonaws.com/courses/materials/1770738481030_225.pdf",
+              "name": "OP-304-NT-PPT_Regresion_Estadistica.pdf",
+              "type": "PDF"
+            }
+          ],
+          "keyPoints": []
+        }
+      ]
+    }
+  ],
+  "creator": {
+    "id": "a2053005-907c-435b-a360-e8b4417883f0",
+    "fullName": "Prueba Guzman",
+    "avatarUrl": null
+  },
+  "skill": {
+    "id": "b508befb-807b-4d65-91c4-3ce040251c16",
+    "name": "UI/UX",
+    "categoryId": "b9f2bc2a-6292-44a4-90b3-d1ccb073520b"
+  }
+}
