@@ -11,7 +11,7 @@ export interface UpdateProfilePayload {
 export interface SkillPayload {
     skillId?: string; // If selecting existing skill
     name?: string;    // If creating new skill
-    category?: 'PROGRAMMING' | 'DESIGN' | 'DATA_SCIENCE' | 'MARKETING' | 'BUSINESS' | 'WELLNESS' | 'OTHER';
+    category?: 'PROGRAMMING' | 'DESIGN' | 'DATA_SCIENCE' | 'MARKETING' | 'BUSINESS' | 'WELLNESS' | 'TECHNOLOGY' | 'LANGUAGE' | 'OTHER';
     level: number;    // 1 to 5
     intention: 'TEACH' | 'LEARN' | null;
 }
@@ -38,6 +38,11 @@ export const userService = {
 
     getProfile: async () => {
         const response = await client.get('/users/me');
+        return response.data;
+    },
+
+    getUser: async (userId: string) => {
+        const response = await client.get(`/users/${userId}`);
         return response.data;
     },
 

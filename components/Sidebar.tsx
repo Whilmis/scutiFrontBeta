@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { NavItem } from '../types';
 import logo from './assets/logo.png'
 
@@ -11,15 +12,20 @@ interface SidebarProps {
 
 const Sidebar: React.FC<SidebarProps> = ({ onCreateClick }) => {
   const location = useLocation();
+  const { t, i18n } = useTranslation();
 
-  const navItems: NavItem[] = [
-    { path: '/', label: 'Home', icon: 'home' },
-    { path: '/discovery', label: 'Discovery', icon: 'explore' },
-    { path: '/my-courses', label: 'My Courses', icon: 'school' },
-    { path: '/community', label: 'Community', icon: 'diversity_3' },
-    { path: '/messages', label: 'Messages', icon: 'chat_bubble' },
-    { path: '/calendar', label: 'Calendar', icon: 'calendar_today' },
-    { path: '/profile', label: 'Profile', icon: 'person' },
+  const changeLanguage = (lng: string) => {
+    i18n.changeLanguage(lng);
+  };
+
+  const navItems = [
+    { path: '/', label: t('sidebar.home'), icon: 'home' },
+    { path: '/discovery', label: t('sidebar.discovery'), icon: 'explore' },
+    { path: '/my-courses', label: t('sidebar.myCourses'), icon: 'school' },
+    { path: '/community', label: t('sidebar.community'), icon: 'diversity_3' },
+    { path: '/messages', label: t('sidebar.messages'), icon: 'chat_bubble' },
+    { path: '/calendar', label: t('sidebar.calendar'), icon: 'calendar_today' },
+    { path: '/profile', label: t('sidebar.profile'), icon: 'person' },
   ];
 
   return (
@@ -44,7 +50,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onCreateClick }) => {
           className="w-full flex items-center justify-center lg:justify-start gap-3 px-4 py-3 bg-primary text-scuti-dark rounded-xl shadow-[0_0_20px_rgba(12,233,203,0.3)] hover:shadow-[0_0_30px_rgba(12,233,203,0.5)] transition-all duration-300 font-bold"
         >
           <span className="material-symbols-outlined font-bold">add</span>
-          <span className="hidden lg:block">Create</span>
+          <span className="hidden lg:block">{t('sidebar.create')}</span>
         </button>
       </div>
 
@@ -57,8 +63,8 @@ const Sidebar: React.FC<SidebarProps> = ({ onCreateClick }) => {
               key={item.path}
               to={item.path}
               className={`relative flex items-center gap-4 px-4 py-3 rounded-xl transition-all group ${isActive
-                  ? 'text-primary bg-white/5 sidebar-active'
-                  : 'text-gray-400 hover:text-white hover:bg-white/5'
+                ? 'text-primary bg-white/5 sidebar-active'
+                : 'text-gray-400 hover:text-white hover:bg-white/5'
                 }`}
             >
               <span className="material-symbols-outlined">{item.icon}</span>
@@ -68,15 +74,26 @@ const Sidebar: React.FC<SidebarProps> = ({ onCreateClick }) => {
         })}
       </nav>
 
-      {/* Footer Profile Mini-card */}
+      {/* Language Switcher Footer */}
       <div className="p-4 border-t border-white/10">
-        <Link to="/profile" className="flex items-center gap-3 p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-500 to-blue-500 flex items-center justify-center text-[10px] font-bold">AR</div>
-          <div className="hidden lg:block overflow-hidden">
-            <p className="text-xs font-semibold truncate text-white">Abdullah R.</p>
-            <p className="text-[10px] text-gray-400 truncate">Premium Member</p>
-          </div>
-        </Link>
+        <div className="flex bg-white/5 rounded-xl border border-white/10 p-1 overflow-hidden relative isolate">
+          <div
+            className="absolute inset-y-1 w-1/2 bg-white/10 rounded-lg shadow-inner transition-all duration-300 ease-in-out -z-10"
+            style={{ left: i18n.language.startsWith('es') ? "calc(50% - 4px)" : "4px" }}
+          />
+          <button
+            onClick={() => changeLanguage('en')}
+            className={`flex-1 py-2 text-xs font-bold transition-colors ${i18n.language.startsWith('en') ? 'text-white' : 'text-gray-500 hover:text-gray-300'}`}
+          >
+            EN
+          </button>
+          <button
+            onClick={() => changeLanguage('es')}
+            className={`flex-1 py-2 text-xs font-bold transition-colors ${i18n.language.startsWith('es') ? 'text-white' : 'text-gray-500 hover:text-gray-300'}`}
+          >
+            ES
+          </button>
+        </div>
       </div>
     </aside>
   );

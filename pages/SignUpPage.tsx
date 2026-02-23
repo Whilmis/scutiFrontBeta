@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authService } from '../services/auth.service';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 const SignUpPage: React.FC = () => {
   const navigate = useNavigate();
@@ -14,6 +15,7 @@ const SignUpPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { t } = useTranslation();
 
   const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +34,7 @@ const SignUpPage: React.FC = () => {
       navigate('/onboarding/expertise');
     } catch (err: any) {
       console.error(err);
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+      setError(err.response?.data?.message || t('auth.registrationFailed'));
     } finally {
       setLoading(false);
     }
@@ -59,8 +61,8 @@ const SignUpPage: React.FC = () => {
                 src={scutiLogoUrl}
               />
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-2 font-display">Join Scuti</h1>
-            <p className="text-slate-400 text-sm font-medium">Enter your details to unlock a universe of skills.</p>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-2 font-display">{t('auth.joinScuti')}</h1>
+            <p className="text-slate-400 text-sm font-medium">{t('auth.enterDetails')}</p>
           </div>
 
           <form className="space-y-5" onSubmit={handleCreateAccount}>
@@ -70,11 +72,11 @@ const SignUpPage: React.FC = () => {
               </div>
             )}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300 ml-1">Full Name</label>
+              <label className="text-sm font-medium text-slate-300 ml-1">{t('auth.fullName')}</label>
               <div className="relative group">
                 <input
                   className="w-full bg-[#121A35]/50 border border-white/10 rounded-lg px-4 h-12 text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200 hover:border-white/20"
-                  placeholder="Alex Smith"
+                  placeholder={t('auth.fullNamePlaceholder')}
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
@@ -87,11 +89,11 @@ const SignUpPage: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300 ml-1">Email Address</label>
+              <label className="text-sm font-medium text-slate-300 ml-1">{t('auth.emailAddress')}</label>
               <div className="relative group">
                 <input
                   className="w-full bg-[#121A35]/50 border border-white/10 rounded-lg px-4 h-12 text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200 hover:border-white/20"
-                  placeholder="alex@example.com"
+                  placeholder={t('auth.emailPlaceholder')}
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -104,11 +106,11 @@ const SignUpPage: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300 ml-1">Password</label>
+              <label className="text-sm font-medium text-slate-300 ml-1">{t('auth.password')}</label>
               <div className="relative group">
                 <input
                   className="w-full bg-[#121A35]/50 border border-white/10 rounded-lg pl-4 pr-12 h-12 text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200 hover:border-white/20"
-                  placeholder="••••••••"
+                  placeholder={t('auth.passwordHidePlaceholder')}
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -125,14 +127,14 @@ const SignUpPage: React.FC = () => {
               className="w-full bg-primary text-scuti-dark font-bold h-12 rounded-lg mt-6 shadow-[0_0_20px_rgba(0,245,212,0.3)] hover:shadow-[0_0_25px_rgba(0,245,212,0.5)] hover:bg-[#33f7dd] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={loading}
             >
-              <span>{loading ? 'Creating Account...' : 'Create Account'}</span>
+              <span>{loading ? t('auth.creatingAccount') : t('auth.createAccount')}</span>
               {!loading && <span className="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">arrow_forward</span>}
             </button>
           </form>
 
           <div className="flex items-center gap-3 my-8">
             <div className="h-px bg-white/10 flex-1"></div>
-            <span className="text-slate-500 text-sm font-medium">Or continue with</span>
+            <span className="text-slate-500 text-sm font-medium">{t('auth.orContinueWith')}</span>
             <div className="h-px bg-white/10 flex-1"></div>
           </div>
 
@@ -153,8 +155,8 @@ const SignUpPage: React.FC = () => {
 
           <div className="mt-8 text-center">
             <p className="text-slate-400 text-sm font-medium">
-              Already have an account?
-              <Link className="text-primary font-semibold hover:text-[#33f7dd] transition-colors ml-1" to="/login">Log in</Link>
+              {t('auth.alreadyHaveAccount')}
+              <Link className="text-primary font-semibold hover:text-[#33f7dd] transition-colors ml-1" to="/login">{t('auth.logIn')}</Link>
             </p>
           </div>
         </div>

@@ -184,5 +184,11 @@ export const CourseService = {
     getTeachingCourses: async () => {
         const response = await client.get('/courses');
         return response.data;
+    },
+
+    // --- Global Calendar ---
+    getCalendarEvents: async () => {
+        const response = await client.get('/calendar');
+        return response.data;
     }
 };

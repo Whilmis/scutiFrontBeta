@@ -1,13 +1,22 @@
 import client from '../api/client';
-import { FeedPost } from '../types';
+import { Post } from '../types';
 
 export const FeedService = {
-    getFeed: async (type: 'global' | 'following' = 'global', filters?: any): Promise<FeedPost[]> => {
+    getFeed: async (type: 'global' | 'following' = 'global', filters?: any): Promise<Post[]> => {
         const response = await client.get('/feed', { params: { type, ...filters } });
         return response.data;
     },
 
-    createPost: async (data: { content: string; mediaUrl?: string; type?: 'TEXT' | 'IMAGE' | 'VIDEO' }): Promise<FeedPost> => {
+    createPost: async (data: any): Promise<Post> => {
+        // If data is already FormData, send it directly
+        if (data instanceof FormData) {
+            const response = await client.post('/feed', data, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+            return response.data;
+        }
+
+        // Otherwise send as JSON (legacy support or text-only)
         const response = await client.post('/feed', data);
         return response.data;
     },

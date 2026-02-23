@@ -22,6 +22,7 @@ import LessonEditorPage from './pages/LessonEditorPage';
 import CourseLogisticsPage from './pages/CourseLogisticsPage';
 import CourseReviewPage from './pages/CourseReviewPage';
 import MessagesPage from './pages/MessagesPage';
+import SwapsPage from './pages/SwapsPage';
 import CalendarPage from './pages/CalendarPage';
 import ProfilePage from './pages/ProfilePage';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -88,8 +89,10 @@ const AppContent: React.FC = () => {
                 <Route path="/create-course/logistics" element={<CourseLogisticsPage />} />
                 <Route path="/create-course/review" element={<CourseReviewPage />} />
                 <Route path="/messages" element={<MessagesPage />} />
+                <Route path="/swaps" element={<SwapsPage />} />
                 <Route path="/calendar" element={<CalendarPage />} />
                 <Route path="/profile" element={<ProfilePage onLogout={logout} />} />
+                <Route path="/profile/:userId" element={<ProfilePage onLogout={logout} />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Layout>

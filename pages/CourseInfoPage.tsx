@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CourseService, CourseFormat } from '../services/course.service';
 import { CategoryService, SkillService, Category, Skill } from '../services/skill.service';
+import { useTranslation } from 'react-i18next';
 
 const CourseInfoPage: React.FC = () => {
     const navigate = useNavigate();
@@ -11,6 +12,7 @@ const CourseInfoPage: React.FC = () => {
 
     const [searchParams] = useSearchParams();
     const courseId = searchParams.get('courseId');
+    const { t } = useTranslation();
 
     // Form State
     const [title, setTitle] = useState('');
@@ -61,11 +63,11 @@ const CourseInfoPage: React.FC = () => {
 
     const handleNext = async () => {
         if (!title || title.length < 5) {
-            alert("Title must be at least 5 characters long");
+            alert(t('courseInfo.titleMinLength'));
             return;
         }
         if (!selectedCategoryId || !selectedSkillId) {
-            alert("Please select a Category and a specific Skill Tag");
+            alert(t('courseInfo.selectCategorySkill'));
             return;
         }
 
@@ -110,9 +112,9 @@ const CourseInfoPage: React.FC = () => {
         } catch (error: any) {
             console.error("Failed to save course", error);
             if (error.response?.data?.message) {
-                alert(`Error: ${error.response.data.message}`);
+                alert(t('courseInfo.failedSaveError', { error: error.response.data.message }));
             } else {
-                alert("Failed to save course. Please try again.");
+                alert(t('courseInfo.failedSaveGeneric'));
             }
         } finally {
             setLoading(false);
@@ -129,26 +131,26 @@ const CourseInfoPage: React.FC = () => {
                         <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-[0_0_20px_rgba(19,236,200,0.4)] border-2 border-primary">
                             <span className="text-[#080E21] font-bold text-base">1</span>
                         </div>
-                        <span className="text-sm font-bold text-primary tracking-wide">Course Info</span>
+                        <span className="text-sm font-bold text-primary tracking-wide">{t('courseInfo.stepCourseInfo')}</span>
                     </div>
                     {/* ... (Other steps remain visual) ... */}
                     <div className="flex flex-col items-center gap-3 opacity-60">
                         <div className="w-10 h-10 rounded-full bg-[#0B1120] border border-white/20 flex items-center justify-center">
                             <span className="text-gray-400 font-semibold text-base">2</span>
                         </div>
-                        <span className="text-sm font-medium text-gray-500">Curriculum</span>
+                        <span className="text-sm font-medium text-gray-500">{t('courseInfo.stepCurriculum')}</span>
                     </div>
                     <div className="flex flex-col items-center gap-3 opacity-60">
                         <div className="w-10 h-10 rounded-full bg-[#0B1120] border border-white/20 flex items-center justify-center">
                             <span className="text-gray-400 font-semibold text-base">3</span>
                         </div>
-                        <span className="text-sm font-medium text-gray-500">Logistics</span>
+                        <span className="text-sm font-medium text-gray-500">{t('courseInfo.stepLogistics')}</span>
                     </div>
                     <div className="flex flex-col items-center gap-3 opacity-60">
                         <div className="w-10 h-10 rounded-full bg-[#0B1120] border border-white/20 flex items-center justify-center">
                             <span className="text-gray-400 font-semibold text-base">4</span>
                         </div>
-                        <span className="text-sm font-medium text-gray-500">Review</span>
+                        <span className="text-sm font-medium text-gray-500">{t('courseInfo.stepReview')}</span>
                     </div>
                 </div>
 
@@ -157,12 +159,12 @@ const CourseInfoPage: React.FC = () => {
                     <div className="flex flex-col gap-8 relative z-10">
                         <div className="flex justify-between items-end border-b border-white/10 pb-6">
                             <div>
-                                <h2 className="text-2xl font-bold text-white mb-2">Basic Information</h2>
-                                <p className="text-gray-400 text-sm">Define the core identity and metadata for your course.</p>
+                                <h2 className="text-2xl font-bold text-white mb-2">{t('courseInfo.basicInformation')}</h2>
+                                <p className="text-gray-400 text-sm">{t('courseInfo.basicInformationDesc')}</p>
                             </div>
                             <div className="hidden sm:flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2">
                                 <span className="material-icons-round text-primary text-lg">auto_awesome</span>
-                                <span className="text-primary font-bold text-xs uppercase tracking-wider">AI Suggestions On</span>
+                                <span className="text-primary font-bold text-xs uppercase tracking-wider">{t('courseInfo.aiSuggestionsOn')}</span>
                             </div>
                         </div>
 
@@ -170,32 +172,32 @@ const CourseInfoPage: React.FC = () => {
                             <div className="lg:col-span-8 space-y-8">
                                 {/* Course Format Selector (New) */}
                                 <div className="space-y-3">
-                                    <label className="block text-sm font-semibold text-gray-300">Course Format</label>
+                                    <label className="block text-sm font-semibold text-gray-300">{t('courseInfo.courseFormat')}</label>
                                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white/5 p-1.5 rounded-2xl border border-white/10">
                                         {[
                                             {
                                                 id: CourseFormat.SELF_PACED,
-                                                label: 'Self Paced',
+                                                label: t('courseInfo.formatSelfPaced'),
                                                 icon: 'play_circle',
-                                                desc: '100% pre-recorded videos & materials. Students learn at their own speed.'
+                                                desc: t('courseInfo.formatSelfPacedDesc')
                                             },
                                             {
                                                 id: CourseFormat.LIVE,
-                                                label: 'Live (Online)',
+                                                label: t('courseInfo.formatLive'),
                                                 icon: 'videocam',
-                                                desc: 'Mostly live sessions via Zoom/Meet. May include some recorded materials.'
+                                                desc: t('courseInfo.formatLiveDesc')
                                             },
                                             {
                                                 id: CourseFormat.IN_PERSON,
-                                                label: 'In Person',
+                                                label: t('courseInfo.formatInPerson'),
                                                 icon: 'groups',
-                                                desc: 'Primary focus on face-to-face workshops. May include digital assets.'
+                                                desc: t('courseInfo.formatInPersonDesc')
                                             },
                                             {
                                                 id: CourseFormat.HYBRID,
-                                                label: 'Hybrid',
+                                                label: t('courseInfo.formatHybrid'),
                                                 icon: 'hub',
-                                                desc: 'A balanced mix of live online sessions and in-person workshops.'
+                                                desc: t('courseInfo.formatHybridDesc')
                                             },
                                         ].map((type) => (
                                             <div key={type.id} className="relative group">
@@ -219,7 +221,7 @@ const CourseInfoPage: React.FC = () => {
 
                                 {/* Cover Image Upload */}
                                 <div className="space-y-3">
-                                    <label className="block text-sm font-semibold text-gray-300">Course Cover</label>
+                                    <label className="block text-sm font-semibold text-gray-300">{t('courseInfo.courseCover')}</label>
                                     <div className="flex items-center gap-6">
                                         <div className={`w-32 h-32 rounded-xl overflow-hidden border border-white/10 bg-black/40 flex items-center justify-center relative group`}>
                                             {coverPreview ? (
@@ -229,37 +231,37 @@ const CourseInfoPage: React.FC = () => {
                                             )}
                                             <label className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                                                 <span className="material-symbols-outlined text-white mb-1">upload</span>
-                                                <span className="text-[10px] text-white font-bold uppercase">Change</span>
+                                                <span className="text-[10px] text-white font-bold uppercase">{t('courseInfo.change')}</span>
                                                 <input type="file" className="hidden" accept="image/*" onChange={handleCoverChange} />
                                             </label>
                                         </div>
                                         <div className="flex-1">
-                                            <p className="text-sm text-gray-400 mb-3">Upload a cover image. Recommended size: 1280x720.</p>
+                                            <p className="text-sm text-gray-400 mb-3">{t('courseInfo.uploadCoverHelp')}</p>
                                             {!coverPreview && (
                                                 <label className="inline-block bg-white/5 hover:bg-white/10 border border-white/10 px-4 py-2 rounded-lg text-sm font-bold text-gray-300 cursor-pointer transition-colors">
-                                                    Select Image
+                                                    {t('courseInfo.selectImage')}
                                                     <input type="file" className="hidden" accept="image/*" onChange={handleCoverChange} />
                                                 </label>
                                             )}
                                             {coverPreview && (
-                                                <button onClick={() => { setCoverImage(null); setCoverPreview(null); }} className="text-xs text-red-500 font-bold hover:underline">Remove Image</button>
+                                                <button onClick={() => { setCoverImage(null); setCoverPreview(null); }} className="text-xs text-red-500 font-bold hover:underline">{t('courseInfo.removeImage')}</button>
                                             )}
                                         </div>
                                     </div>
                                 </div>
 
                                 <div className="space-y-3">
-                                    <label className="block text-sm font-semibold text-gray-300">Course Title (Min 5 chars)</label>
+                                    <label className="block text-sm font-semibold text-gray-300">{t('courseInfo.courseTitle')}</label>
                                     <input
                                         value={title}
                                         onChange={(e) => setTitle(e.target.value)}
                                         className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3.5 text-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-primary transition-all"
-                                        placeholder="e.g. Advanced React Patterns"
+                                        placeholder={t('courseInfo.courseTitlePlaceholder')}
                                     />
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-3">
-                                        <label className="block text-sm font-semibold text-gray-300">Category</label>
+                                        <label className="block text-sm font-semibold text-gray-300">{t('courseInfo.category')}</label>
                                         <select
                                             value={selectedCategoryId}
                                             onChange={(e) => {
@@ -269,21 +271,21 @@ const CourseInfoPage: React.FC = () => {
                                             className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-primary transition-all [&>option]:bg-slate-900"
                                             disabled={fetchingData}
                                         >
-                                            <option value="">Select Category</option>
+                                            <option value="">{t('courseInfo.selectCategory')}</option>
                                             {categories.map(cat => (
                                                 <option key={cat.id} value={cat.id}>{cat.title}</option>
                                             ))}
                                         </select>
                                     </div>
                                     <div className="space-y-3">
-                                        <label className="block text-sm font-semibold text-gray-300">Primary Skill Tag</label>
+                                        <label className="block text-sm font-semibold text-gray-300">{t('courseInfo.primarySkillTag')}</label>
                                         <select
                                             value={selectedSkillId}
                                             onChange={(e) => setSelectedSkillId(e.target.value)}
                                             className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-primary transition-all [&>option]:bg-slate-900"
                                             disabled={!selectedCategoryId}
                                         >
-                                            <option value="">{selectedCategoryId ? 'Select Skill' : 'Choose Category First'}</option>
+                                            <option value="">{selectedCategoryId ? t('courseInfo.selectSkill') : t('courseInfo.chooseCategoryFirst')}</option>
                                             {availableSkills.map(skill => (
                                                 <option key={skill.id} value={skill.id}>{skill.name}</option>
                                             ))}
@@ -293,38 +295,38 @@ const CourseInfoPage: React.FC = () => {
                                 </div>
 
                                 <div className="space-y-3">
-                                    <label className="block text-sm font-semibold text-gray-300">Estimated Duration</label>
+                                    <label className="block text-sm font-semibold text-gray-300">{t('courseInfo.estimatedDuration')}</label>
                                     <input
                                         value={duration}
                                         onChange={(e) => setDuration(e.target.value)}
                                         className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-gray-500 focus:outline-none focus:border-primary transition-all"
-                                        placeholder="e.g. 12 Hours"
+                                        placeholder={t('courseInfo.estimatedDurationPlaceholder')}
                                     />
                                 </div>
                                 <div className="space-y-3">
-                                    <label className="block text-sm font-semibold text-gray-300">Description</label>
+                                    <label className="block text-sm font-semibold text-gray-300">{t('courseInfo.description')}</label>
                                     <textarea
                                         value={description}
                                         onChange={(e) => setDescription(e.target.value)}
                                         className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-gray-500 focus:outline-none focus:border-primary transition-all"
                                         rows={3}
-                                        placeholder="Briefly describe your course..."
+                                        placeholder={t('courseInfo.descriptionPlaceholder')}
                                     ></textarea>
                                 </div>
                                 <div className="space-y-3">
-                                    <label className="block text-sm font-semibold text-gray-300">Learning Outcomes (One per line)</label>
+                                    <label className="block text-sm font-semibold text-gray-300">{t('courseInfo.learningOutcomes')}</label>
                                     <textarea
                                         value={learningOutcomes}
                                         onChange={(e) => setLearningOutcomes(e.target.value)}
                                         className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-gray-500 focus:outline-none focus:border-primary transition-all"
                                         rows={5}
-                                        placeholder="• Master professional patterns..."
+                                        placeholder={t('courseInfo.learningOutcomesPlaceholder')}
                                     ></textarea>
                                 </div>
                             </div>
                             <div className="lg:col-span-4 space-y-6">
                                 <div className="p-6 rounded-2xl border border-white/10 bg-white/5">
-                                    <label className="block text-sm font-semibold text-gray-300 mb-5">Target Audience</label>
+                                    <label className="block text-sm font-semibold text-gray-300 mb-5">{t('courseInfo.targetAudience')}</label>
                                     <div className="space-y-3">
                                         {['BEGINNER', 'PROFESSIONAL', 'EXPERT'].map(lvl => (
                                             <label key={lvl} className={`flex items-center p-3 rounded-xl border border-white/10 hover:border-primary/50 cursor-pointer transition-colors ${level === lvl ? 'bg-primary/10 border-primary/50' : 'bg-[#080E21]/50'}`}>
@@ -336,7 +338,7 @@ const CourseInfoPage: React.FC = () => {
                                                     className="text-primary bg-transparent focus:ring-primary h-4 w-4 border-white/20"
                                                 />
                                                 <div className="ml-3">
-                                                    <span className="block text-sm font-medium text-white capitalize">{lvl.toLowerCase()}</span>
+                                                    <span className="block text-sm font-medium text-white capitalize">{lvl === 'BEGINNER' ? t('courseInfo.audienceBeginner') : lvl === 'PROFESSIONAL' ? t('courseInfo.audienceProfessional') : t('courseInfo.audienceExpert')}</span>
                                                 </div>
                                             </label>
                                         ))}
@@ -353,7 +355,7 @@ const CourseInfoPage: React.FC = () => {
                         onClick={handleNext}
                         disabled={loading}
                     >
-                        {loading ? 'Creating...' : <>Next: Curriculum <span className="material-symbols-outlined">arrow_forward</span></>}
+                        {loading ? t('courseInfo.creating') : <>{t('courseInfo.nextCurriculum')} <span className="material-symbols-outlined">arrow_forward</span></>}
                     </button>
                 </div>
             </div>

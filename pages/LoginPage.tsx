@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authService } from '../services/auth.service';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 const LoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -11,6 +12,7 @@ const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { t } = useTranslation();
 
   const scutiLogoUrl = "https://lh3.googleusercontent.com/aida-public/AB6AXuC4sfNa82wfYbF1Sa0EfQ_7UjOy8Wgc0KFmqEMB3kt_PZYKNdalkSnQk4SllRFS-UbWAziihAvHNckfJ5g4rIDugL8ekGHWbXcXg-S9oaLyagEzVxce4Xaakbto-LsKMscvDV1MNDSwrcPUCPKbByEEPTrHTQKbjBdyKOqJm6Uer00lXnLRCfjVllFnot-XSixoTIEVP5sFy5IHJjajw0_TivU6-MDXy4VmLLyFFddotUhfkscCQ5-76d_ZL3PJns99Mtu2DzpS3WPk";
 
@@ -26,7 +28,7 @@ const LoginPage: React.FC = () => {
       // navigate('/'); 
     } catch (err: any) {
       console.error(err);
-      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+      setError(err.response?.data?.message || t('auth.loginFailed'));
     } finally {
       setLoading(false);
     }
@@ -50,8 +52,8 @@ const LoginPage: React.FC = () => {
               src={scutiLogoUrl}
             />
           </div>
-          <h1 className="text-white text-3xl font-black leading-tight tracking-[-0.033em]">Welcome Back</h1>
-          <p className="text-gray-400 text-sm font-normal leading-normal">Continue your learning journey with Scuti</p>
+          <h1 className="text-white text-3xl font-black leading-tight tracking-[-0.033em]">{t('auth.welcomeBack')}</h1>
+          <p className="text-gray-400 text-sm font-normal leading-normal">{t('auth.continueJourney')}</p>
         </div>
 
         {/* Social Login Buttons - Updated with Scuti Logo as requested */}
@@ -75,7 +77,7 @@ const LoginPage: React.FC = () => {
         {/* Divider */}
         <div className="relative flex py-2 items-center">
           <div className="flex-grow border-t border-glass-border"></div>
-          <span className="flex-shrink-0 mx-4 text-gray-500 text-xs uppercase tracking-wider font-medium">Or login with email</span>
+          <span className="flex-shrink-0 mx-4 text-gray-500 text-xs uppercase tracking-wider font-medium">{t('auth.orLoginWithEmail')}</span>
           <div className="flex-grow border-t border-glass-border"></div>
         </div>
 
@@ -88,14 +90,14 @@ const LoginPage: React.FC = () => {
           )}
           {/* Email Input */}
           <div className="flex flex-col gap-2">
-            <label className="text-gray-300 text-sm font-medium leading-none">Email</label>
+            <label className="text-gray-300 text-sm font-medium leading-none">{t('auth.email')}</label>
             <div className="glass-input flex items-center w-full rounded-lg bg-input-bg border border-glass-border transition-all duration-200 focus-within:border-primary">
               <div className="pl-4 text-gray-400">
                 <span className="material-symbols-outlined text-[20px]">mail</span>
               </div>
               <input
                 className="w-full bg-transparent border-none text-white placeholder:text-gray-500 focus:ring-0 p-3 text-sm"
-                placeholder="name@example.com"
+                placeholder={t('auth.emailPlaceholder')}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -106,7 +108,7 @@ const LoginPage: React.FC = () => {
           {/* Password Input */}
           <div className="flex flex-col gap-2">
             <div className="flex justify-between items-center">
-              <label className="text-gray-300 text-sm font-medium leading-none">Password</label>
+              <label className="text-gray-300 text-sm font-medium leading-none">{t('auth.password')}</label>
             </div>
             <div className="glass-input flex items-center w-full rounded-lg bg-input-bg border border-glass-border transition-all duration-200 focus-within:border-primary">
               <div className="pl-4 text-gray-400">
@@ -114,7 +116,7 @@ const LoginPage: React.FC = () => {
               </div>
               <input
                 className="w-full bg-transparent border-none text-white placeholder:text-gray-500 focus:ring-0 p-3 text-sm"
-                placeholder="Enter your password"
+                placeholder={t('auth.passwordPlaceholder')}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -125,7 +127,7 @@ const LoginPage: React.FC = () => {
               </button>
             </div>
             <div className="flex justify-end">
-              <a className="text-gray-400 hover:text-primary text-xs transition-colors" href="#">Forgot Password?</a>
+              <a className="text-gray-400 hover:text-primary text-xs transition-colors" href="#">{t('auth.forgotPassword')}</a>
             </div>
           </div>
           {/* Submit Button */}
@@ -134,24 +136,24 @@ const LoginPage: React.FC = () => {
             type="submit"
             disabled={loading}
           >
-            {loading ? 'Logging in...' : 'Log In'}
+            {loading ? t('auth.loggingIn') : t('auth.logIn')}
           </button>
         </form>
 
         {/* Footer */}
         <div className="text-center pt-2">
           <p className="text-gray-400 text-sm">
-            Don't have an account?
-            <Link className="text-primary font-semibold hover:underline ml-1" to="/signup">Sign Up</Link>
+            {t('auth.noAccount')}
+            <Link className="text-primary font-semibold hover:underline ml-1" to="/signup">{t('auth.signUp')}</Link>
           </p>
         </div>
       </div>
 
       {/* Bottom Links */}
       <div className="mt-8 flex gap-6 text-xs text-gray-500">
-        <a className="hover:text-gray-300 transition-colors" href="#">Terms of Service</a>
-        <a className="hover:text-gray-300 transition-colors" href="#">Privacy Policy</a>
-        <a className="hover:text-gray-300 transition-colors" href="#">Help Center</a>
+        <a className="hover:text-gray-300 transition-colors" href="#">{t('auth.termsOfService')}</a>
+        <a className="hover:text-gray-300 transition-colors" href="#">{t('auth.privacyPolicy')}</a>
+        <a className="hover:text-gray-300 transition-colors" href="#">{t('auth.helpCenter')}</a>
       </div>
     </div>
   );

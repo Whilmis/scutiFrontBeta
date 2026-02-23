@@ -1,7 +1,9 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const HomePage: React.FC = () => {
+  const { t } = useTranslation();
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const dates = [7, 8, 9, 10, 11, 12, 13];
 
@@ -11,16 +13,16 @@ const HomePage: React.FC = () => {
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
         <div>
           <h1 className="text-3xl lg:text-4xl font-bold text-white mb-2 font-display">
-            Hello, Abdullah 👋
+            {t('home.greeting', { name: 'Abdullah' })}
           </h1>
           <p className="text-gray-400 text-sm lg:text-base max-w-md">
-            Start your next dojo or join a session that fits your growth plan.
+            {t('home.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-4 py-2 bg-secondary/10 border border-secondary/20 rounded-full text-secondary">
             <span className="material-symbols-outlined text-lg">military_tech</span>
-            <span className="text-xs font-bold uppercase tracking-wider">Top Achiever</span>
+            <span className="text-xs font-bold uppercase tracking-wider">{t('home.achiever')}</span>
           </div>
         </div>
       </div>
@@ -32,17 +34,17 @@ const HomePage: React.FC = () => {
           {/* Schedule Card */}
           <div className="glass-panel rounded-3xl p-6">
             <div className="flex items-center justify-between mb-8">
-              <h2 className="text-xl font-bold text-white">Schedule</h2>
+              <h2 className="text-xl font-bold text-white">{t('home.schedule')}</h2>
               <div className="flex items-center gap-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                 <div className="flex items-center gap-1.5">
                   <div className="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(19,236,200,0.5)]"></div>
-                  <span>Teach</span>
+                  <span>{t('home.teach')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <div className="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(255,191,0,0.5)]"></div>
-                  <span>Learn</span>
+                  <span>{t('home.learn')}</span>
                 </div>
-                <button className="hover:text-white transition-colors ml-2">See all</button>
+                <button className="hover:text-white transition-colors ml-2">{t('home.seeAll')}</button>
               </div>
             </div>
 
@@ -97,8 +99,8 @@ const HomePage: React.FC = () => {
               </div>
               <div className="flex-1 flex flex-col justify-center">
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2 py-1 rounded bg-secondary/20 text-secondary text-[9px] font-black uppercase tracking-widest border border-secondary/20 shadow-sm shadow-secondary/10">Upcoming</span>
-                  <span className="text-gray-400 text-[10px] font-bold uppercase tracking-tighter opacity-80">Learning Session</span>
+                  <span className="px-2 py-1 rounded bg-secondary/20 text-secondary text-[9px] font-black uppercase tracking-widest border border-secondary/20 shadow-sm shadow-secondary/10">{t('home.upcoming')}</span>
+                  <span className="text-gray-400 text-[10px] font-bold uppercase tracking-tighter opacity-80">{t('home.learningSession')}</span>
                 </div>
                 <h3 className="text-2xl md:text-3xl font-black text-white mb-3 leading-tight font-display tracking-tight">AI for Business Leaders: Strategy & Ethics</h3>
                 <div className="flex items-center gap-5 text-xs text-gray-300 font-medium">
@@ -114,7 +116,7 @@ const HomePage: React.FC = () => {
               </div>
               <div className="flex items-center md:items-end">
                 <button className="w-full md:w-auto px-10 py-4 bg-primary text-scuti-dark font-black rounded-2xl shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all text-sm uppercase tracking-widest">
-                  Join Room
+                  {t('home.joinRoom')}
                 </button>
               </div>
             </div>
@@ -122,7 +124,7 @@ const HomePage: React.FC = () => {
 
           {/* Trending Section */}
           <div className="space-y-4">
-            <h2 className="text-xl font-bold text-white tracking-tight">Trending in Community</h2>
+            <h2 className="text-xl font-bold text-white tracking-tight">{t('home.trendingTitle')}</h2>
             <div className="glass-panel rounded-3xl p-4 hover:bg-white/[0.05] transition-all cursor-pointer group border border-white/5">
               <div className="flex gap-4">
                 <div className="w-32 h-20 rounded-2xl overflow-hidden flex-shrink-0 relative border border-white/10">
@@ -157,13 +159,13 @@ const HomePage: React.FC = () => {
           {/* Discover Widget */}
           <div className="glass-panel rounded-3xl p-6 border border-white/5">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-white tracking-tight">Discover</h2>
-              <button className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline">View All</button>
+              <h2 className="text-lg font-bold text-white tracking-tight">{t('home.discover')}</h2>
+              <button className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline">{t('home.viewAll')}</button>
             </div>
             <div className="space-y-3">
               {[
-                { label: 'Public Speaking', icon: 'mic', color: 'purple' },
-                { label: 'Fintech 101', icon: 'payments', color: 'blue' }
+                { label: t('home.publicSpeaking'), icon: 'mic', color: 'purple' },
+                { label: t('home.fintech101'), icon: 'payments', color: 'blue' }
               ].map((topic) => (
                 <div
                   key={topic.label}
@@ -183,12 +185,12 @@ const HomePage: React.FC = () => {
 
           {/* Tradable Skills Widget */}
           <div className="glass-panel rounded-3xl p-6 border border-white/5">
-            <h2 className="text-lg font-bold text-white mb-1 tracking-tight">Tradable</h2>
-            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-6">Exchange skills for money</p>
+            <h2 className="text-lg font-bold text-white mb-1 tracking-tight">{t('home.tradable')}</h2>
+            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-6">{t('home.exchangeSkills')}</p>
             <div className="space-y-5">
               {[
-                { label: 'German C1', status: 'High Demand', color: 'text-primary', icon: 'translate' },
-                { label: 'React Hooks', status: 'Trending', color: 'text-secondary', icon: 'code' }
+                { label: t('home.germanC1'), status: t('home.highDemand'), color: 'text-primary', icon: 'translate' },
+                { label: t('home.reactHooks'), status: t('home.trending'), color: 'text-secondary', icon: 'code' }
               ].map(skill => (
                 <div key={skill.label} className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 shadow-inner">

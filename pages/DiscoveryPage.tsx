@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -134,6 +135,7 @@ const DiscoveryPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('map');
+  const { t } = useTranslation();
 
   // Data State
   const [courses, setCourses] = useState<any[]>([]);
@@ -277,19 +279,19 @@ const DiscoveryPage: React.FC = () => {
       {manualLocationOpen && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
           <div className="bg-[#080E21] border border-white/10 p-6 rounded-2xl w-full max-w-sm shadow-2xl">
-            <h3 className="text-xl font-bold text-white mb-4">Set Location</h3>
+            <h3 className="text-xl font-bold text-white mb-4">{t('discovery.setLocationModalTitle')}</h3>
             <form onSubmit={handleManualLocationSubmit}>
               <input
                 autoFocus
                 className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-white mb-4 focus:outline-none focus:border-primary"
-                placeholder="Enter City (e.g. New York, Paris)"
+                placeholder={t('discovery.enterCity')}
                 value={manualCity}
                 onChange={e => setManualCity(e.target.value)}
               />
               <div className="flex gap-2 justify-end">
-                <button type="button" onClick={() => setManualLocationOpen(false)} className="px-4 py-2 text-gray-400 font-bold text-xs uppercase hover:text-white">Cancel</button>
+                <button type="button" onClick={() => setManualLocationOpen(false)} className="px-4 py-2 text-gray-400 font-bold text-xs uppercase hover:text-white">{t('discovery.cancel')}</button>
                 <button type="submit" disabled={gettingLocation} className="px-6 py-2 bg-primary text-[#080E21] font-bold text-xs uppercase rounded-lg hover:brightness-110">
-                  {gettingLocation ? 'Searching...' : 'Set Location'}
+                  {gettingLocation ? t('discovery.locating') : t('discovery.setLocationModalTitle')}
                 </button>
               </div>
             </form>
@@ -303,8 +305,8 @@ const DiscoveryPage: React.FC = () => {
           <div className="w-full md:w-[400px] flex flex-col border-r border-white/5 bg-[#080E21]/80 backdrop-blur-md z-10 shrink-0">
             <div className="p-6 space-y-6 overflow-y-auto no-scrollbar flex-1">
               <header>
-                <h1 className="text-3xl font-bold text-white mb-1 font-display tracking-tight">Discovery</h1>
-                <p className="text-xs text-gray-400 font-light">Find hybrid sessions & mentors nearby.</p>
+                <h1 className="text-3xl font-bold text-white mb-1 font-display tracking-tight">{t('discovery.title')}</h1>
+                <p className="text-xs text-gray-400 font-light">{t('discovery.subtitle')}</p>
               </header>
 
               <div className="space-y-4">
@@ -312,7 +314,7 @@ const DiscoveryPage: React.FC = () => {
                   <span className="material-icons absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">search</span>
                   <input
                     className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-12 pr-10 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all shadow-inner"
-                    placeholder="Search Python, Leadership, Design..."
+                    placeholder={t('discovery.mapSearchPlaceholder')}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
@@ -334,7 +336,7 @@ const DiscoveryPage: React.FC = () => {
                     title="Click for auto, Right-click for manual"
                     className={`text-[10px] font-bold px-3 py-1.5 rounded-full border flex items-center gap-2 transition-all uppercase tracking-wider ${hasLocation ? 'bg-primary text-[#080E21] border-primary shadow-lg shadow-primary/20' : 'bg-white/5 text-gray-400 border-white/10 hover:text-white'}`}
                   >
-                    {gettingLocation ? 'Locating...' : (hasLocation ? 'Near Me (Active)' : 'Near Me')}
+                    {gettingLocation ? t('discovery.locating') : (hasLocation ? t('discovery.nearMeActive') : t('discovery.nearMe'))}
                     <span className="material-icons text-[14px]">{hasLocation ? 'location_on' : 'my_location'}</span>
                   </button>
 
@@ -342,7 +344,7 @@ const DiscoveryPage: React.FC = () => {
                     onClick={() => setManualLocationOpen(true)}
                     className="bg-white/5 text-gray-400 text-[10px] font-bold px-3 py-1.5 rounded-full border border-white/10 flex items-center gap-2 hover:text-white transition-all uppercase tracking-wider"
                   >
-                    Set Location
+                    {t('discovery.setLocation')}
                   </button>
 
                   {/* Category Filter */}
@@ -352,7 +354,7 @@ const DiscoveryPage: React.FC = () => {
                       onChange={(e) => updateFilter('categoryId', e.target.value)}
                       value={searchParams.get('categoryId') || ''}
                     >
-                      <option value="" className="text-black bg-white">All Categories</option>
+                      <option value="" className="text-black bg-white">{t('discovery.allCategories')}</option>
                       {categories.map(cat => (
                         <option key={cat.id} value={cat.id} className="text-black bg-white">{cat.title}</option>
                       ))}
@@ -363,15 +365,15 @@ const DiscoveryPage: React.FC = () => {
               </div>
 
               <div className="space-y-4">
-                {loading && <div className="text-white text-center text-sm py-4">Searching...</div>}
-                {!loading && courses.length === 0 && <div className="text-gray-500 text-center text-sm py-4">No sessions found.</div>}
+                {loading && <div className="text-white text-center text-sm py-4">{t('discovery.searching')}</div>}
+                {!loading && courses.length === 0 && <div className="text-gray-500 text-center text-sm py-4">{t('discovery.noSessions')}</div>}
 
                 {courses.map(course => (
                   <SessionCard
                     key={course.id}
                     id={course.id}
                     title={course.title}
-                    mentor={course.creator?.fullName || 'Unknown Mentor'}
+                    mentor={course.creator?.fullName || t('discovery.unknownMentor')}
                     rating={course.averageRating}
                     cost={course.price || 0}
                     currency={course.currency || 'USD'}
@@ -388,7 +390,7 @@ const DiscoveryPage: React.FC = () => {
                 onClick={() => setViewMode('grid')}
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-xl glass-panel text-white hover:bg-white/10 transition-all text-xs font-bold uppercase tracking-widest border border-white/10"
               >
-                <span className="material-icons text-sm">grid_view</span> Switch to Grid View
+                <span className="material-icons text-sm">grid_view</span> {t('discovery.switchToGrid')}
               </button>
             </div>
           </div>
@@ -412,7 +414,7 @@ const DiscoveryPage: React.FC = () => {
               {/* User Location Marker */}
               {hasLocation && (
                 <Marker position={mapCenter} icon={UserIcon}>
-                  <Popup className="custom-popup">You are here</Popup>
+                  <Popup className="custom-popup">{t('discovery.youAreHere')}</Popup>
                 </Marker>
               )}
 
@@ -449,12 +451,12 @@ const DiscoveryPage: React.FC = () => {
                         <div className="p-1 min-w-[150px]">
                           <h4 className="font-bold text-sm mb-1">{course.title}</h4>
                           <p className="text-xs text-gray-500 mb-2">{course.creator?.fullName}</p>
-                          <p className="text-xs text-primary font-bold mb-2">{course.price === 0 ? 'Free' : `${course.price} ${course.currency}`}</p>
+                          <p className="text-xs text-primary font-bold mb-2">{course.price === 0 ? t('discovery.free') : `${course.price} ${course.currency}`}</p>
                           <button
                             onClick={() => navigate(`/course/${course.id}`)}
                             className="w-full bg-primary text-[#080E21] text-[10px] font-bold uppercase py-1 rounded"
                           >
-                            View Details
+                            {t('discovery.viewDetails')}
                           </button>
                         </div>
                       </Popup>
@@ -472,14 +474,14 @@ const DiscoveryPage: React.FC = () => {
             <header className="mb-10">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                 <div>
-                  <h1 className="text-4xl font-bold text-white mb-2 tracking-tight font-display">Grid Discovery</h1>
-                  <p className="text-gray-400">View all mentors and sessions in a standard layout.</p>
+                  <h1 className="text-4xl font-bold text-white mb-2 tracking-tight font-display">{t('discovery.gridTitle')}</h1>
+                  <p className="text-gray-400">{t('discovery.gridSubtitle')}</p>
                 </div>
                 <button
                   onClick={() => setViewMode('map')}
                   className="flex items-center gap-2 px-5 py-2.5 glass-panel rounded-xl text-white hover:bg-white/10 transition-all text-sm font-medium border border-white/10"
                 >
-                  <span className="material-icons-round text-sm">map</span> Map View
+                  <span className="material-icons-round text-sm">map</span> {t('discovery.mapView')}
                 </button>
               </div>
 
@@ -489,7 +491,7 @@ const DiscoveryPage: React.FC = () => {
                   <span className="material-icons absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">search</span>
                   <input
                     className="w-full bg-white/5 border border-white/10 rounded-xl py-4 pl-12 pr-10 text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all shadow-inner"
-                    placeholder="Search skills, courses, mentors..."
+                    placeholder={t('discovery.searchPlaceholder')}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
@@ -504,7 +506,7 @@ const DiscoveryPage: React.FC = () => {
                   )}
                 </div>
                 <button className="flex items-center gap-2 px-6 py-4 glass-panel rounded-xl text-white hover:bg-white/10 transition-all border border-white/10 shrink-0 hidden md:flex">
-                  <span className="material-icons">tune</span> Filters
+                  <span className="material-icons">tune</span> {t('discovery.filters')}
                 </button>
 
                 {/* Category Filter Grid Mode */}
@@ -514,7 +516,7 @@ const DiscoveryPage: React.FC = () => {
                     onChange={(e) => updateFilter('categoryId', e.target.value)}
                     value={searchParams.get('categoryId') || ''}
                   >
-                    <option value="" className="text-black bg-white">All Categories</option>
+                    <option value="" className="text-black bg-white">{t('discovery.allCategories')}</option>
                     {categories.map(cat => (
                       <option key={cat.id} value={cat.id} className="text-black bg-white">{cat.title}</option>
                     ))}
@@ -526,8 +528,8 @@ const DiscoveryPage: React.FC = () => {
 
             {/* Grid Content */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in-up">
-              {loading && <div className="col-span-full text-center text-white py-10">Loading sessions...</div>}
-              {!loading && courses.length === 0 && <div className="col-span-full text-center text-gray-500 py-10">No sessions found.</div>}
+              {loading && <div className="col-span-full text-center text-white py-10">{t('discovery.searching')}</div>}
+              {!loading && courses.length === 0 && <div className="col-span-full text-center text-gray-500 py-10">{t('discovery.noSessions')}</div>}
 
               {courses.map(course => (
                 <div key={course.id} onClick={() => navigate(`/course/${course.id}`)} className="glass-panel rounded-2xl p-4 cursor-pointer hover:border-primary/50 transition-all">
@@ -537,7 +539,7 @@ const DiscoveryPage: React.FC = () => {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-gray-400 text-sm">{course.creator?.fullName}</span>
-                    <span className="text-primary font-bold">{course.price === 0 ? 'Free' : `$${course.price}`}</span>
+                    <span className="text-primary font-bold">{course.price === 0 ? t('discovery.free') : `$${course.price}`}</span>
                   </div>
                 </div>
               ))}

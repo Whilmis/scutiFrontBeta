@@ -48,29 +48,103 @@ export interface Order {
   };
 }
 
+export type LessonType = 'VIDEO' | 'LIVE' | 'WORKSHOP' | 'TEXT';
+
+export interface Material {
+  name: string;
+  url: string;
+  type: 'PDF' | 'ZIP' | string;
+}
+
+export interface Lesson {
+  id: string;
+  title: string;
+  order: number;
+  type: LessonType;
+  summary: string | null;
+  videoUrl: string | null;      // Para reproducir si es tipo VIDEO
+  materials: Material[] | any;  // Array JSON con descargas (PDFs, Guías, etc)
+  keyPoints: string[];
+  startDate: string | null;
+  meetingUrl: string | null;    // Link a Zoom/Meet
+  address: string | null;
+}
+
+export interface Section {
+  id: string;
+  title: string;
+  order: number;
+  lessons: Lesson[]; // Las lecciones vienen embebidas aquí, ordenadas.
+}
+
 export interface Course {
   id: string;
   title: string;
-  mentor: string;
-  mentorAvatar: string;
-  rating: number;
-  reviewsCount: number;
-  cost: number;
-  image: string;
-  progress?: number;
+  description: string | null;
+  coverImage: string | null;
+  price: number;
+
+  // Backwards compatibility for UI placeholders
+  mentor?: string;
+  mentorAvatar?: string;
+  cost?: number;
+  image?: string;
+  rating?: number;
+  reviewsCount?: number;
+  isSwapOpen?: boolean;
+
+  // Stats
+  averageRating: number;
+  reviewCount: number;
+
+  // Arrays y Relaciones clave
+  learningOutcomes: string[];
+  sections: Section[]; // El Curriculum COMPLETO (Secciones -> Lecciones)
+
+  // Logistics & Modes
+  address?: string | null;
+  meetingUrl?: string | null;
+  deliveryMode?: 'ONLINE' | 'IN_PERSON' | 'HYBRID';
+  type?: 'SELF_PACED' | 'LIVE' | 'IN_PERSON' | 'HYBRID';
+
+
+  creator: {
+    id: string;
+    fullName: string;
+    avatarUrl: string | null;
+  };
 }
+
+export type PostType = 'TEXT' | 'IMAGE' | 'VIDEO';
 
 export interface Post {
   id: string;
-  author: string;
-  authorRole: string;
-  authorAvatar: string;
-  time: string;
-  content: string;
-  image?: string;
-  likes: string;
-  comments: number;
-  isSwapRequest?: boolean;
+  content: string | null;
+  mediaUrl?: string;
+  type: PostType;
+
+  // New Fields for Rich Content
+  linkUrl?: string;
+  swapLink?: string;
+  courseId?: string;
+  categoryId?: string;
+  skillId?: string;
+
+  author: {
+    id: string;
+    fullName: string;
+    avatarUrl: string | null;
+    headline: string | null;
+  };
+
+  _count: {
+    likes: number;
+    comments: number;
+    shares?: number;
+  };
+
+  likes: { userId: string }[]; // Contextual: if not empty, user liked it
+  createdAt: string;
 }
 
 export interface EnrolledCourse {
@@ -102,24 +176,30 @@ export interface EnrolledCourse {
 
 // --- Social Features ---
 
+export interface ConversationUser {
+  id: string;
+  fullName: string;
+  avatarUrl: string;
+}
+
 export interface Conversation {
   id: string;
-  userOneId: string;
-  userTwoId: string;
+  users: ConversationUser[];
   courseId?: string;
-  lastMessageAt: string;
-  userOne?: { fullName: string; avatarUrl: string };
-  userTwo?: { fullName: string; avatarUrl: string };
-  messages?: Message[];
+  course?: { id: string; title: string };
+  messages: Message[];
+  updatedAt: string;
 }
 
 export interface Message {
   id: string;
+  content: string | null;
+  imageUrl: string | null;
   conversationId: string;
   senderId: string;
-  content: string;
+  sender?: ConversationUser;
+  isRead: boolean;
   createdAt: string;
-  readAt?: string;
 }
 
 export interface ActivityLog {
@@ -162,4 +242,81 @@ export interface FeedPost extends Omit<Post, 'author'> {
     avatarUrl: string;
     headline?: string;
   };
+}
+
+export interface NetworkResponse {
+  followers: {
+    id: string;
+    fullName: string;
+    avatarUrl: string;
+    isFollowing: boolean;
+  }[];
+  following: {
+    id: string;
+    fullName: string;
+    avatarUrl: string;
+    isFollowing: boolean;
+  }[];
+  counts: {
+    followers: number;
+    following: number;
+  };
+}
+
+// --- Swap (P2P Course Exchange) ---
+export type SwapStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED';
+
+export interface CoursePreview {
+  id: string;
+  title: string;
+  coverImage: string | null;
+}
+
+export interface UserPreview {
+  id: string;
+  fullName: string;
+  avatarUrl: string | null;
+}
+
+export interface SwapRequest {
+  id: string;
+  senderId: string;
+  receiverId: string;
+
+  sender: UserPreview;
+  receiver: UserPreview;
+
+  offeredCourseId: string;
+  requestedCourseId: string;
+
+  offeredCourse: CoursePreview;
+  requestedCourse: CoursePreview;
+  message: string | null;
+  status: SwapStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// --- Calendar View Models ---
+export type CalendarRole = 'TEACHING' | 'TAKING';
+
+export interface CalendarEvent {
+  id: string;              // Lesson ID
+  title: string;           // Title of the Lesson
+  startDate: string;       // ISO Date String
+  duration: number | null; // Minutes
+
+  meetingUrl: string | null;  // Zoom or Meet
+  address: string | null;     // Physical location
+  lessonType: LessonType;
+
+  role: CalendarRole;      // Teacher or Student
+
+  // Parent metadata for Event Card
+  course: {
+    id: string;
+    title: string;
+    coverImage: string | null;
+  };
+  sectionTitle: string;
 }

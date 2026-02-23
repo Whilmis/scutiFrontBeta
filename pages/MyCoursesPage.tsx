@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { CourseService } from '../services/course.service';
-// import { useAuth } from '../context/AuthContext'; // If needed for user ID, but service handles generic logic
 
 const MyCoursesPage: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'taking' | 'teaching'>('taking');
     const [courses, setCourses] = useState<any[]>([]); // Use check for type mismatch
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
     useEffect(() => {
         const fetchCourses = async () => {
@@ -44,8 +45,8 @@ const MyCoursesPage: React.FC = () => {
         <div className="p-4 md:p-8 lg:p-10 animate-fade-in-up">
             <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-white tracking-tight font-display">My Courses</h1>
-                    <p className="text-gray-400 mt-1 font-light">Manage your professional learning and teaching tracks</p>
+                    <h1 className="text-3xl font-bold text-white tracking-tight font-display">{t('myCourses.title')}</h1>
+                    <p className="text-gray-400 mt-1 font-light">{t('myCourses.subtitle')}</p>
                 </div>
                 <div className="glass-panel p-1 rounded-xl flex gap-1">
                     <button
@@ -53,14 +54,14 @@ const MyCoursesPage: React.FC = () => {
                         className={`px-5 py-2 rounded-lg font-bold text-sm transition-all ${activeTab === 'taking' ? 'bg-primary text-scuti-dark' : 'text-gray-400 hover:text-white'
                             }`}
                     >
-                        Taking
+                        {t('myCourses.takingTab')}
                     </button>
                     <button
                         onClick={() => setActiveTab('teaching')}
                         className={`px-5 py-2 rounded-lg font-bold text-sm transition-all ${activeTab === 'teaching' ? 'bg-primary text-scuti-dark' : 'text-gray-400 hover:text-white'
                             }`}
                     >
-                        Teaching
+                        {t('myCourses.teachingTab')}
                     </button>
                 </div>
             </header>
@@ -76,18 +77,18 @@ const MyCoursesPage: React.FC = () => {
                             <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
                                 <span className="material-icons text-4xl text-gray-600">school</span>
                             </div>
-                            <h3 className="text-xl font-bold text-white mb-2">No courses found</h3>
+                            <h3 className="text-xl font-bold text-white mb-2">{t('myCourses.noCoursesFound')}</h3>
                             <p className="text-gray-400 mb-6">
                                 {activeTab === 'taking'
-                                    ? "You haven't enrolled in any courses yet."
-                                    : "You haven't created any courses yet."}
+                                    ? t('myCourses.notEnrolledText')
+                                    : t('myCourses.notCreatedText')}
                             </p>
                             {activeTab === 'teaching' && (
                                 <button
                                     onClick={() => navigate('/create-course/info')}
                                     className="px-6 py-3 bg-primary text-scuti-dark rounded-xl font-bold uppercase tracking-wider hover:brightness-110 transition-all"
                                 >
-                                    Create Course
+                                    {t('myCourses.createCourseBtn')}
                                 </button>
                             )}
                             {activeTab === 'taking' && (
@@ -95,7 +96,7 @@ const MyCoursesPage: React.FC = () => {
                                     onClick={() => navigate('/discovery')}
                                     className="px-6 py-3 bg-primary text-scuti-dark rounded-xl font-bold uppercase tracking-wider hover:brightness-110 transition-all"
                                 >
-                                    Explore Courses
+                                    {t('myCourses.exploreCoursesBtn')}
                                 </button>
                             )}
                         </div>
@@ -114,12 +115,12 @@ const MyCoursesPage: React.FC = () => {
                                     <h3 className="text-lg font-bold mb-2 text-white group-hover:text-primary transition-colors truncate">
                                         {course.title}
                                     </h3>
-                                    {course.creator && <p className="text-xs text-gray-400 mb-2">By {course.creator.fullName}</p>}
+                                    {course.creator && <p className="text-xs text-gray-400 mb-2">{t('myCourses.byAuthor', { name: course.creator.fullName })}</p>}
 
                                     {activeTab === 'taking' && (
                                         <div className="mt-auto">
                                             <div className="flex justify-between items-center text-xs mb-2">
-                                                <span className="text-gray-500">Progress</span>
+                                                <span className="text-gray-500">{t('myCourses.progress')}</span>
                                                 <span className="text-primary font-bold">{course.progress || 0}%</span>
                                             </div>
                                             <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -129,7 +130,7 @@ const MyCoursesPage: React.FC = () => {
                                                 onClick={() => navigate(`/course-dashboard/${course.id}`)}
                                                 className="w-full mt-6 py-3 rounded-xl bg-white/5 border border-white/10 text-white hover:bg-primary hover:text-scuti-dark font-bold transition-all"
                                             >
-                                                Resume Learning
+                                                {t('myCourses.resumeLearningBtn')}
                                             </button>
                                         </div>
                                     )}
@@ -141,7 +142,7 @@ const MyCoursesPage: React.FC = () => {
                                                     onClick={() => navigate(`/course-manage/${course.id}`)}
                                                     className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white hover:bg-white/10 font-bold transition-all"
                                                 >
-                                                    Manage
+                                                    {t('myCourses.manageBtn')}
                                                 </button>
                                                 <button
                                                     onClick={() => navigate(`/create-course/info?edit=${course.id}`)} /* Mock edit link */
@@ -164,8 +165,8 @@ const MyCoursesPage: React.FC = () => {
                                     <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-scuti-dark transition-all">
                                         <span className="material-icons text-3xl">add</span>
                                     </div>
-                                    <h3 className="text-lg font-bold mb-1">Create New Course</h3>
-                                    <p className="text-sm text-gray-500 max-w-[180px]">Design your curriculum and start teaching.</p>
+                                    <h3 className="text-lg font-bold mb-1">{t('myCourses.createNewCourseTitle')}</h3>
+                                    <p className="text-sm text-gray-500 max-w-[180px]">{t('myCourses.createNewCourseText')}</p>
                                 </div>
                             )}
                         </div>

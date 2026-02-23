@@ -3,11 +3,13 @@ import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { userService } from '../services/user.service';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 const ManifestoPage: React.FC = () => {
     const { updateUser } = useAuth();
     const navigate = useNavigate();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const { t } = useTranslation();
 
     const [headline, setHeadline] = useState('');
     const [bio, setBio] = useState('');
@@ -75,7 +77,7 @@ const ManifestoPage: React.FC = () => {
         } catch (error: any) {
             console.error("Failed to update profile", error);
             // Extract error message from backend response if available
-            const msg = error.response?.data?.message || 'Failed to save profile. Please check your inputs (e.g. valid URL).';
+            const msg = error.response?.data?.message || t('manifesto.failedToSave');
             setError(msg);
         } finally {
             setSubmitting(false);
@@ -105,7 +107,7 @@ const ManifestoPage: React.FC = () => {
                         <h1 className="text-white text-xl font-bold tracking-tight">Scuti</h1>
                     </div>
                     <div className="flex items-center gap-2 text-sm text-gray-400 font-medium">
-                        <span>Step 3 of 3</span>
+                        <span>{t('manifesto.step3')}</span>
                         <div className="w-24 h-1.5 bg-white/10 rounded-full overflow-hidden">
                             <div className="h-full bg-primary w-full rounded-full shadow-[0_0_10px_rgba(0,245,212,0.5)]"></div>
                         </div>
@@ -119,8 +121,8 @@ const ManifestoPage: React.FC = () => {
                         <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-primary/20 to-transparent"></div>
                         <div className="p-8 sm:p-10 flex flex-col gap-8">
                             <div className="text-center space-y-2">
-                                <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight drop-shadow-md">Professional Manifesto</h2>
-                                <p className="text-gray-400 text-lg font-light">Craft your professional identity and define how you exchange value.</p>
+                                <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight drop-shadow-md">{t('manifesto.title')}</h2>
+                                <p className="text-gray-400 text-lg font-light">{t('manifesto.subtitle')}</p>
                             </div>
 
                             <div className="flex flex-col items-center gap-4">
@@ -155,11 +157,11 @@ const ManifestoPage: React.FC = () => {
                                     </div>
                                 )}
                                 <div className="space-y-2">
-                                    <label className="block text-sm font-medium text-gray-300" htmlFor="headline">Professional Headline</label>
+                                    <label className="block text-sm font-medium text-gray-300" htmlFor="headline">{t('manifesto.headlineLabel')}</label>
                                     <input
                                         className="w-full bg-slate-900/40 backdrop-blur-md border border-glass-border rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:bg-white/5 transition-all shadow-inner"
                                         id="headline"
-                                        placeholder="e.g. Senior UX Researcher"
+                                        placeholder={t('manifesto.headlinePlaceholder')}
                                         type="text"
                                         value={headline}
                                         onChange={(e) => setHeadline(e.target.value)}
@@ -168,13 +170,13 @@ const ManifestoPage: React.FC = () => {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-6">
                                     <div className="space-y-2 sm:col-span-8">
-                                        <label className="block text-sm font-medium text-gray-300" htmlFor="portfolio">LinkedIn / Portfolio URL</label>
+                                        <label className="block text-sm font-medium text-gray-300" htmlFor="portfolio">{t('manifesto.portfolioLabel')}</label>
                                         <div className="relative">
                                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 material-symbols-outlined text-lg">link</span>
                                             <input
                                                 className="w-full bg-slate-900/40 backdrop-blur-md border border-glass-border rounded-xl pl-11 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:bg-white/5 transition-all shadow-inner"
                                                 id="portfolio"
-                                                placeholder="https://linkedin.com/in/..."
+                                                placeholder={t('manifesto.portfolioPlaceholder')}
                                                 type="url"
                                                 value={portfolioUrl}
                                                 onChange={(e) => setPortfolioUrl(e.target.value)}
@@ -182,7 +184,7 @@ const ManifestoPage: React.FC = () => {
                                         </div>
                                     </div>
                                     <div className="space-y-2 sm:col-span-4">
-                                        <label className="block text-sm font-medium text-gray-300" htmlFor="experience">Years of Exp.</label>
+                                        <label className="block text-sm font-medium text-gray-300" htmlFor="experience">{t('manifesto.experienceLabel')}</label>
                                         <div className="relative">
                                             <input
                                                 className="w-full bg-slate-900/40 backdrop-blur-md border border-glass-border rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:bg-white/5 transition-all shadow-inner text-center"
@@ -192,18 +194,18 @@ const ManifestoPage: React.FC = () => {
                                                 value={yearsOfExp}
                                                 onChange={(e) => setYearsOfExp(Number(e.target.value))}
                                             />
-                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium">YRS</span>
+                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium">{t('manifesto.years')}</span>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="block text-sm font-medium text-gray-300" htmlFor="bio">Professional Bio & Value Proposition</label>
+                                    <label className="block text-sm font-medium text-gray-300" htmlFor="bio">{t('manifesto.bioLabel')}</label>
                                     <div className="relative group/input">
                                         <textarea
                                             className="w-full bg-slate-900/40 backdrop-blur-md border border-glass-border rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:bg-white/5 transition-all resize-none shadow-inner leading-relaxed"
                                             id="bio"
-                                            placeholder="What specific value do you bring to the table? Share your expertise, past achievements, and what you're looking to build..."
+                                            placeholder={t('manifesto.bioPlaceholder')}
                                             rows={4}
                                             value={bio}
                                             onChange={(e) => setBio(e.target.value)}
@@ -213,12 +215,12 @@ const ManifestoPage: React.FC = () => {
                                 </div>
 
                                 <div className="space-y-3">
-                                    <label className="block text-sm font-medium text-gray-300">Preferred Exchange Method</label>
+                                    <label className="block text-sm font-medium text-gray-300">{t('manifesto.preferredExchange')}</label>
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                         {[
-                                            { id: 'mentorship', icon: 'school', label: 'Mentorship', sub: '1-on-1 Guidance' },
-                                            { id: 'workshops', icon: 'groups', label: 'Workshops', sub: 'Group Learning' },
-                                            { id: 'projects', icon: 'rocket_launch', label: 'Collaboration', sub: 'Project Building' }
+                                            { id: 'mentorship', icon: 'school', label: t('manifesto.mentorship'), sub: t('manifesto.mentorshipSub') },
+                                            { id: 'workshops', icon: 'groups', label: t('manifesto.workshops'), sub: t('manifesto.workshopsSub') },
+                                            { id: 'projects', icon: 'rocket_launch', label: t('manifesto.collaboration'), sub: t('manifesto.collaborationSub') }
                                         ].map(method => (
                                             <label key={method.id} className="relative flex items-center gap-3 p-3 rounded-xl border border-glass-border bg-slate-900/40 cursor-pointer hover:bg-white/5 hover:border-white/20 transition-all group">
                                                 <input
@@ -244,21 +246,21 @@ const ManifestoPage: React.FC = () => {
                             </form>
                         </div>
                         <div className="bg-[#020617]/40 backdrop-blur-sm px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/5">
-                            <button onClick={() => navigate('/onboarding/expertise')} className="text-sm text-gray-500 hover:text-white transition-colors order-2 sm:order-1 font-medium">Back to Step 2</button>
+                            <button onClick={() => navigate('/onboarding/expertise')} className="text-sm text-gray-500 hover:text-white transition-colors order-2 sm:order-1 font-medium">{t('manifesto.back')}</button>
                             <button
                                 onClick={handleSubmit}
                                 disabled={submitting}
                                 className="w-full sm:w-auto px-8 py-3 bg-primary text-[#020617] font-bold text-sm rounded-lg hover:bg-[#33ffde] shadow-[0_0_15px_rgba(6,249,212,0.3)] hover:shadow-[0_0_25px_rgba(6,249,212,0.5)] transition-all duration-300 flex items-center justify-center gap-2 order-1 sm:order-2 group/btn disabled:opacity-50"
                             >
                                 <span className="relative z-10 flex items-center gap-2">
-                                    {submitting ? 'Saving...' : 'Go to Dashboard'}
+                                    {submitting ? t('manifesto.saving') : t('manifesto.goToDashboard')}
                                     <span className="material-symbols-outlined text-lg group-hover/btn:translate-x-1 transition-transform">arrow_forward</span>
                                 </span>
                             </button>
                         </div>
                     </div>
                     <p className="text-center text-xs text-gray-500 max-w-sm mx-auto opacity-70 mb-10">
-                        By completing your manifesto, you agree to our <a className="text-gray-400 hover:text-primary underline decoration-dotted transition-colors" href="#">Terms of Service</a> and <a className="text-gray-400 hover:text-primary underline decoration-dotted transition-colors" href="#">Privacy Policy</a>.
+                        {t('manifesto.termsAgreement')} <a className="text-gray-400 hover:text-primary underline decoration-dotted transition-colors" href="#">{t('manifesto.termsOfService')}</a> {t('manifesto.and')} <a className="text-gray-400 hover:text-primary underline decoration-dotted transition-colors" href="#">{t('manifesto.privacyPolicy')}</a>.
                     </p>
                 </div>
             </main>
