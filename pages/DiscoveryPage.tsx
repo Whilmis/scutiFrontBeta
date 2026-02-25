@@ -134,7 +134,7 @@ const MapUpdater = ({ center, zoom }: { center: [number, number], zoom: number }
 const DiscoveryPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [viewMode, setViewMode] = useState<'grid' | 'map'>('map');
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>((searchParams.get('view') as 'grid' | 'map') || 'map');
   const { t } = useTranslation();
 
   // Data State

@@ -4,15 +4,17 @@ import { Link, useNavigate } from 'react-router-dom';
 import { authService } from '../services/auth.service';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
+import LanguageSwitcher from '../components/LanguageSwitcher';
+import logo from './assets/logo.png'
 
 const SignUpPage: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const scutiLogoUrl = "https://lh3.googleusercontent.com/aida-public/AB6AXuC4sfNa82wfYbF1Sa0EfQ_7UjOy8Wgc0KFmqEMB3kt_PZYKNdalkSnQk4SllRFS-UbWAziihAvHNckfJ5g4rIDugL8ekGHWbXcXg-S9oaLyagEzVxce4Xaakbto-LsKMscvDV1MNDSwrcPUCPKbByEEPTrHTQKbjBdyKOqJm6Uer00lXnLRCfjVllFnot-XSixoTIEVP5sFy5IHJjajw0_TivU6-MDXy4VmLLyFFddotUhfkscCQ5-76d_ZL3PJns99Mtu2DzpS3WPk";
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { t } = useTranslation();
@@ -50,15 +52,21 @@ const SignUpPage: React.FC = () => {
         <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.8) 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
       </div>
 
+      <div className="absolute top-6 right-6 z-20">
+        <LanguageSwitcher />
+      </div>
+
       <div className="relative z-10 w-full max-w-md px-6 py-12 animate-fade-in-up">
         <div className="w-full rounded-2xl border border-white/10 bg-[#080E21]/60 backdrop-blur-xl shadow-2xl shadow-black/60 p-8 sm:p-10">
           <div className="mb-8 text-center flex flex-col items-center">
-            <div className="relative size-12 mb-4">
-              <div className="absolute inset-0 bg-primary/20 rounded-full blur-md animate-pulse"></div>
+            <div className="relative mb-6 flex justify-center">
+              {/* Glow effect behind logo */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-primary/20 rounded-full blur-2xl animate-pulse"></div>
+              {/* Logo image, auto width based on height to preserve aspect ratio */}
               <img
                 alt="Scuti Logo"
-                className="relative w-full h-full rounded-full border border-white/20 object-cover shadow-neon"
-                src={scutiLogoUrl}
+                className="relative h-24 sm:h-28 w-auto object-contain drop-shadow-[0_0_15px_rgba(12,233,203,0.3)]"
+                src={logo}
               />
             </div>
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-2 font-display">{t('auth.joinScuti')}</h1>
@@ -111,13 +119,20 @@ const SignUpPage: React.FC = () => {
                 <input
                   className="w-full bg-[#121A35]/50 border border-white/10 rounded-lg pl-4 pr-12 h-12 text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200 hover:border-white/20"
                   placeholder={t('auth.passwordHidePlaceholder')}
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
-                <button className="absolute right-3 top-3 text-slate-500 hover:text-white transition-colors cursor-pointer focus:outline-none" type="button">
-                  <span className="material-symbols-outlined text-[20px]">visibility</span>
+                <button
+                  className="absolute right-3 top-3 text-slate-500 hover:text-white transition-colors cursor-pointer focus:outline-none"
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  <span className="material-symbols-outlined text-[20px]">
+                    {showPassword ? "visibility_off" : "visibility"}
+                  </span>
                 </button>
               </div>
             </div>
@@ -131,27 +146,6 @@ const SignUpPage: React.FC = () => {
               {!loading && <span className="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">arrow_forward</span>}
             </button>
           </form>
-
-          <div className="flex items-center gap-3 my-8">
-            <div className="h-px bg-white/10 flex-1"></div>
-            <span className="text-slate-500 text-sm font-medium">{t('auth.orContinueWith')}</span>
-            <div className="h-px bg-white/10 flex-1"></div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <button type="button" onClick={() => navigate('/onboarding/expertise')} className="flex items-center justify-center gap-3 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 rounded-lg py-2.5 transition-all duration-200 group">
-              <div className="w-5 h-5 rounded-full bg-white flex items-center justify-center overflow-hidden shrink-0">
-                <img alt="Google" className="w-full h-full object-cover" src={scutiLogoUrl} />
-              </div>
-              <span className="text-sm font-medium text-white">Google</span>
-            </button>
-            <button type="button" onClick={() => navigate('/onboarding/expertise')} className="flex items-center justify-center gap-3 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 rounded-lg py-2.5 transition-all duration-200 group">
-              <div className="w-5 h-5 rounded-full bg-white flex items-center justify-center overflow-hidden shrink-0">
-                <img alt="GitHub" className="w-full h-full object-cover" src={scutiLogoUrl} />
-              </div>
-              <span className="text-sm font-medium text-white">GitHub</span>
-            </button>
-          </div>
 
           <div className="mt-8 text-center">
             <p className="text-slate-400 text-sm font-medium">

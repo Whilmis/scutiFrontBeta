@@ -543,5 +543,12 @@
         "backToLogistics": "Back to Logistics",
         "publishing": "Publishing...",
         "publishCourse": "Publish Course"
+    },
+    "ai": {
+        "greetingFallback": "Hello! How can I help you today?",
+        "scutiAiName": "Scuti AI",
+        "scutiAiSubtitle": "Your Personal Assistant",
+        "typing": "Scuti AI is typing...",
+        "errorMessage": "There was an error contacting Scuti. Please try again."
     }
 }

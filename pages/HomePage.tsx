@@ -1,31 +1,96 @@
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { AIService } from '../services/ai.service';
+import { CourseService } from '../services/course.service';
+import { FeedService } from '../services/feed.service';
+import { CategoryService, Category } from '../services/skill.service';
+import { useAuth } from '../context/AuthContext';
+import { CalendarEvent, Post } from '../types';
 
 const HomePage: React.FC = () => {
-  const { t } = useTranslation();
-  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const dates = [7, 8, 9, 10, 11, 12, 13];
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  // Dynamic Week Calendar State
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const today = new Date();
+
+  // Calculate current week (Sun-Sat)
+  const currentWeekDays = Array.from({ length: 7 }).map((_, i) => {
+    const d = new Date(today);
+    d.setDate(d.getDate() - d.getDay() + i);
+    return d;
+  });
+
+  const weekDaysLabels = currentWeekDays.map(d => {
+    const formatter = new Intl.DateTimeFormat(i18n.language === 'es' ? 'es-ES' : 'en-US', { weekday: 'short' });
+    let dayStr = formatter.format(d);
+    // Capitalize first letter strictly
+    return dayStr.charAt(0).toUpperCase() + dayStr.slice(1).replace('.', '');
+  });
+
+  const upcomingEvent = events
+    .filter(e => new Date(e.startDate).getTime() > today.getTime())
+    .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())[0];
+
+  const [aiGreeting, setAiGreeting] = useState<string>('');
+  const [loadingGreeting, setLoadingGreeting] = useState(true);
+  const [trendingPost, setTrendingPost] = useState<Post | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    AIService.getGreeting()
+      .then(res => setAiGreeting(res.reply))
+      .catch(err => {
+        console.error('Failed to load AI greeting', err);
+        setAiGreeting(t('ai.greetingFallback'));
+      })
+      .finally(() => setLoadingGreeting(false));
+
+    CourseService.getCalendarEvents()
+      .then(setEvents)
+      .catch(err => console.error("Error fetching homepage events:", err));
+
+    FeedService.getFeed('global')
+      .then(posts => {
+        if (posts && posts.length > 0) {
+          // Sort by likes as a basic trending metric
+          const sorted = posts.sort((a, b) => (b._count?.likes || 0) - (a._count?.likes || 0));
+          setTrendingPost(sorted[0]);
+        }
+      })
+      .catch(err => console.error("Error fetching trending post:", err));
+
+    CategoryService.getAll()
+      .then(cats => setCategories(cats.slice(0, 3))) // Show top 3 categories
+      .catch(err => console.error("Error fetching categories:", err));
+  }, [t]);
 
   return (
     <div className="p-6 lg:p-10 max-w-7xl mx-auto space-y-8 animate-fade-in-up">
-      {/* Header Section */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
-        <div>
-          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-2 font-display">
-            {t('home.greeting', { name: 'Abdullah' })}
-          </h1>
-          <p className="text-gray-400 text-sm lg:text-base max-w-md">
-            {t('home.subtitle')}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-4 py-2 bg-secondary/10 border border-secondary/20 rounded-full text-secondary">
-            <span className="material-symbols-outlined text-lg">military_tech</span>
-            <span className="text-xs font-bold uppercase tracking-wider">{t('home.achiever')}</span>
+      {/* AI Hero Banner */}
+      {!loadingGreeting && (
+        <div
+          onClick={() => navigate('/messages', { state: { userId: 'scuti-ai-conversation' } })}
+          className="glass-panel p-6 lg:p-8 rounded-3xl relative overflow-hidden group border border-primary/30 shadow-2xl shadow-primary/5 bg-gradient-to-r from-primary/5 to-transparent cursor-pointer hover:bg-white/5 transition-all"
+        >
+          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[80px] -mr-32 -mt-32 pointer-events-none"></div>
+          <div className="flex items-start md:items-center gap-5 relative z-10">
+            <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-black/40 border border-primary/30 flex items-center justify-center shrink-0 shadow-inner">
+              <span className="material-symbols-outlined text-3xl text-primary animate-pulse">auto_awesome</span>
+            </div>
+            <div>
+              <h2 className="text-lg md:text-xl font-bold text-white mb-1 flex items-center gap-2 tracking-tight">
+                {t('ai.scutiAiName')}
+              </h2>
+              <p className="text-gray-300 md:text-lg leading-relaxed">{aiGreeting}</p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main Content Column */}
@@ -49,34 +114,48 @@ const HomePage: React.FC = () => {
             </div>
 
             <div className="flex justify-between items-center text-center">
-              {days.map((day, idx) => {
-                const isToday = idx === 1; // Monday
-                const hasLearnSession = idx === 3; // Wednesday
-                const hasTeachSession = idx === 4; // Thursday
+              {currentWeekDays.map((dateObj, idx) => {
+                const dayLabel = weekDaysLabels[idx];
+                const dayNumber = dateObj.getDate();
+                const isTodayStr = dateObj.toDateString() === today.toDateString();
+
+                // Check if there are sessions on this specfic date
+                const dayEvents = events.filter(s => {
+                  const sDate = new Date(s.startDate);
+                  return sDate.getFullYear() === dateObj.getFullYear() &&
+                    sDate.getMonth() === dateObj.getMonth() &&
+                    sDate.getDate() === dateObj.getDate();
+                });
+
+                const hasTeachSession = dayEvents.some(s => s.role === 'TEACHING');
+                const hasLearnSession = dayEvents.some(s => s.role === 'TAKING');
 
                 return (
                   <div
-                    key={day}
-                    className={`flex flex-col gap-2 p-2 rounded-2xl transition-all cursor-pointer group min-w-[50px] ${isToday ? 'bg-primary/10 border border-primary/30' : 'hover:bg-white/5'
-                      }`}
+                    key={idx}
+                    onClick={() => navigate('/calendar')}
+                    className={`flex flex-col gap-2 p-2 rounded-2xl transition-all cursor-pointer group min-w-[50px] ${isTodayStr ? 'bg-primary/10 border border-primary/30' : 'hover:bg-white/5'}`}
                   >
-                    <span className={`text-[10px] font-black uppercase tracking-widest ${isToday ? 'text-primary' : 'text-gray-500 group-hover:text-gray-300'}`}>
-                      {day}
+                    <span className={`text-[10px] font-black uppercase tracking-widest ${isTodayStr ? 'text-primary' : 'text-gray-500 group-hover:text-gray-300'}`}>
+                      {dayLabel}
                     </span>
                     <div className="relative mx-auto">
-                      {isToday ? (
+                      {isTodayStr ? (
                         <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-scuti-dark font-black text-sm shadow-lg shadow-primary/20">
-                          {dates[idx]}
+                          {dayNumber}
                         </div>
                       ) : (
-                        <div className={`w-9 h-9 flex items-center justify-center text-sm font-bold ${hasTeachSession ? 'border border-secondary/50 bg-secondary/10 rounded-full text-secondary' : 'text-white'
-                          }`}>
-                          {dates[idx]}
+                        <div className={`w-9 h-9 flex items-center justify-center text-sm font-bold ${dayEvents.length > 0 ? 'text-white' : 'text-gray-500 group-hover:text-gray-300'}`}>
+                          {dayNumber}
                         </div>
                       )}
-                      {hasLearnSession && (
-                        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-secondary rounded-full"></div>
-                      )}
+
+                      {/* Dots Container */}
+                      <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex gap-0.5">
+                        {hasTeachSession && <span className="w-1.5 h-1.5 bg-primary rounded-full shadow-[0_0_5px_rgba(19,236,200,0.5)]"></span>}
+                        {hasLearnSession && <span className="w-1.5 h-1.5 bg-secondary rounded-full shadow-[0_0_5px_rgba(255,191,0,0.5)]"></span>}
+                      </div>
+
                     </div>
                   </div>
                 );
@@ -85,72 +164,102 @@ const HomePage: React.FC = () => {
           </div>
 
           {/* Upcoming Highlight Session */}
-          <div className="glass-panel rounded-[2.5rem] p-6 relative overflow-hidden group border border-white/5">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[80px] -mr-32 -mt-32"></div>
-            <div className="flex flex-col md:flex-row gap-6 relative z-10">
-              <div className="flex-shrink-0">
-                <div className="w-24 h-24 md:w-28 md:h-28 rounded-3xl overflow-hidden border border-white/10 shadow-2xl relative group-hover:scale-105 transition-transform duration-500">
-                  <img
-                    alt="Dr. Marcus"
-                    className="w-full h-full object-cover"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwSqHE3l5xAbEur_7yzOfkd5M8FkjThj0XNRSbuDzE5TYxl2xxHqoMXGW-dzrkVZP7tW3iV7kYG4Rss4-BiuANXtwRV_6kjP24SNzQtPqNvCwc3ZMrW7XOghJVYPCfsFhQj-HLC8Nnr89VJI0XitDYkzi6qvdJ9JuVsdcug2AoAceXq6FrTOefqshKzr6YZQUujpbhrZhaPnbZKyJYztd1gtrTOUKQAwdk-_0k5wPTLcOK8y7-5KEnr0eU2eKRXVY2FtytbgcYi_pW"
-                  />
-                </div>
-              </div>
-              <div className="flex-1 flex flex-col justify-center">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2 py-1 rounded bg-secondary/20 text-secondary text-[9px] font-black uppercase tracking-widest border border-secondary/20 shadow-sm shadow-secondary/10">{t('home.upcoming')}</span>
-                  <span className="text-gray-400 text-[10px] font-bold uppercase tracking-tighter opacity-80">{t('home.learningSession')}</span>
-                </div>
-                <h3 className="text-2xl md:text-3xl font-black text-white mb-3 leading-tight font-display tracking-tight">AI for Business Leaders: Strategy & Ethics</h3>
-                <div className="flex items-center gap-5 text-xs text-gray-300 font-medium">
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-primary text-lg">calendar_today</span>
-                    <span>Tue, July 11</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-primary text-lg">schedule</span>
-                    <span>18:30 - 20:00</span>
+          {upcomingEvent && (
+            <div className="glass-panel rounded-[2.5rem] p-6 relative overflow-hidden group border border-white/5">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[80px] -mr-32 -mt-32"></div>
+              <div className="flex flex-col md:flex-row gap-6 relative z-10">
+                <div className="flex-shrink-0">
+                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-3xl overflow-hidden border border-white/10 shadow-2xl relative group-hover:scale-105 transition-transform duration-500">
+                    <img
+                      alt={upcomingEvent.course.title}
+                      className="w-full h-full object-cover"
+                      src={upcomingEvent.course.coverImage || "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800"}
+                    />
                   </div>
                 </div>
-              </div>
-              <div className="flex items-center md:items-end">
-                <button className="w-full md:w-auto px-10 py-4 bg-primary text-scuti-dark font-black rounded-2xl shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all text-sm uppercase tracking-widest">
-                  {t('home.joinRoom')}
-                </button>
+                <div className="flex-1 flex flex-col justify-center">
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className={`px-2 py-1 rounded text-[9px] font-black uppercase tracking-widest border shadow-sm ${upcomingEvent.role === 'TEACHING'
+                      ? 'bg-primary/20 text-primary border-primary/20 shadow-primary/10'
+                      : 'bg-secondary/20 text-secondary border-secondary/20 shadow-secondary/10'
+                      }`}>
+                      {t('home.upcoming')}
+                    </span>
+                    <span className="text-gray-400 text-[10px] font-bold uppercase tracking-tighter opacity-80">
+                      {upcomingEvent.role === 'TEACHING' ? t('calendar.teachingSession') : t('calendar.learningSession')}
+                    </span>
+                  </div>
+                  <h3 className="text-2xl md:text-3xl font-black text-white mb-3 leading-tight font-display tracking-tight break-words line-clamp-2">
+                    {upcomingEvent.title}
+                  </h3>
+                  <div className="flex items-center gap-5 text-xs text-gray-300 font-medium">
+                    <div className="flex items-center gap-2">
+                      <span className="material-symbols-outlined text-primary text-lg">calendar_today</span>
+                      <span>
+                        {new Intl.DateTimeFormat(i18n.language === 'es' ? 'es-ES' : 'en-US', {
+                          weekday: 'short',
+                          month: 'short',
+                          day: 'numeric'
+                        }).format(new Date(upcomingEvent.startDate))}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="material-symbols-outlined text-primary text-lg">schedule</span>
+                      <span>
+                        {new Date(upcomingEvent.startDate).toLocaleTimeString(i18n.language === 'es' ? 'es-ES' : 'en-US', { hour: '2-digit', minute: '2-digit' })} -
+                        {new Date(upcomingEvent.endDate).toLocaleTimeString(i18n.language === 'es' ? 'es-ES' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center md:items-end">
+                  <button onClick={() => navigate('/calendar')} className={`w-full md:w-auto px-10 py-4 font-black rounded-2xl shadow-xl hover:scale-[1.02] active:scale-95 transition-all text-sm uppercase tracking-widest ${upcomingEvent.role === 'TEACHING' ? 'bg-primary text-scuti-dark shadow-primary/20' : 'bg-secondary text-scuti-dark shadow-secondary/20'}`}>
+                    {t('home.joinRoom')}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Trending Section */}
           <div className="space-y-4">
-            <h2 className="text-xl font-bold text-white tracking-tight">{t('home.trendingTitle')}</h2>
-            <div className="glass-panel rounded-3xl p-4 hover:bg-white/[0.05] transition-all cursor-pointer group border border-white/5">
-              <div className="flex gap-4">
-                <div className="w-32 h-20 rounded-2xl overflow-hidden flex-shrink-0 relative border border-white/10">
-                  <img
-                    alt="Generative AI"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHTRMxIniBKX_WeCic5Jx78VnqrhLxcNJ4QPNGEzvAH0gXg0sWdEyc2zuYUgP2xdbKGqOF7KM4LjmOKW33st8_IU8H8GxtlhDL8ve_nBg4DOJoUb-45kIe7Y4FxMX9Qf9zlDf5yFY2TzVAO48yUe63Q4E1TE7lot-NSG_UgLsXRhwmbXfXDKxH74eA0B1wBfON_uXej0Oy4J0eLXjWJTCHA3LBEpPS3Maqb8OAPpnqaReMGTmv7XGPTHstNv9LdSiw5HhlxVYXdH1f"
-                  />
-                </div>
-                <div className="flex-1 py-1 flex flex-col justify-between">
-                  <h3 className="text-white font-bold mb-1 leading-snug group-hover:text-primary transition-colors text-sm">The #1 mistake you make when training generative AIs 🚨</h3>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full overflow-hidden border border-white/10">
-                        <img alt="Author" src="https://picsum.photos/seed/dr1/50/50" />
-                      </div>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Dr. Alifa</span>
+            <h2 className="text-xl font-bold text-white tracking-tight">{t('community.trending')}</h2>
+            {trendingPost && (
+              <div onClick={() => navigate('/community')} className="glass-panel rounded-3xl p-4 hover:bg-white/[0.05] transition-all cursor-pointer group border border-white/5">
+                <div className="flex gap-4">
+                  {(trendingPost.mediaUrl || trendingPost.type === 'IMAGE' || trendingPost.courseId) ? (
+                    <div className="w-32 h-20 rounded-2xl overflow-hidden flex-shrink-0 relative border border-white/10">
+                      <img
+                        alt="Trending Post"
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 bg-black/40"
+                        src={trendingPost.mediaUrl || "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800"}
+                      />
                     </div>
-                    <div className="flex items-center gap-4 text-gray-500 text-[10px] font-bold">
-                      <div className="flex items-center gap-1"><span className="material-symbols-outlined text-sm">visibility</span> 1.2k</div>
-                      <div className="flex items-center gap-1"><span className="material-symbols-outlined text-sm">favorite</span> 84</div>
+                  ) : (
+                    <div className="w-32 h-20 rounded-2xl overflow-hidden flex-shrink-0 relative border border-white/10 bg-primary/10 flex items-center justify-center">
+                      <span className="material-symbols-outlined text-4xl text-primary/50 group-hover:scale-110 transition-transform duration-700">forum</span>
+                    </div>
+                  )}
+                  <div className="flex-1 py-1 flex flex-col justify-between">
+                    <h3 className="text-white font-bold mb-1 leading-snug group-hover:text-primary transition-colors text-sm line-clamp-2">
+                      {trendingPost.content || "Contenido de la comunidad"}
+                    </h3>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-full overflow-hidden border border-white/10 bg-black/50">
+                          <img alt="Author" src={trendingPost.author.avatarUrl || "https://picsum.photos/seed/dr1/50/50"} />
+                        </div>
+                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate max-w-[100px]">{trendingPost.author.fullName}</span>
+                      </div>
+                      <div className="flex items-center gap-4 text-gray-500 text-[10px] font-bold">
+                        <div className="flex items-center gap-1"><span className="material-symbols-outlined text-sm">visibility</span> {trendingPost._count?.comments || 0}</div>
+                        <div className="flex items-center gap-1"><span className="material-symbols-outlined text-sm text-red-500">favorite</span> {trendingPost._count?.likes || 0}</div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -160,26 +269,32 @@ const HomePage: React.FC = () => {
           <div className="glass-panel rounded-3xl p-6 border border-white/5">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-lg font-bold text-white tracking-tight">{t('home.discover')}</h2>
-              <button className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline">{t('home.viewAll')}</button>
+              <button
+                onClick={() => navigate('/discovery?view=grid')}
+                className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline"
+              >
+                {t('home.viewAll')}
+              </button>
             </div>
             <div className="space-y-3">
-              {[
-                { label: t('home.publicSpeaking'), icon: 'mic', color: 'purple' },
-                { label: t('home.fintech101'), icon: 'payments', color: 'blue' }
-              ].map((topic) => (
+              {categories.map((category) => (
                 <div
-                  key={topic.label}
+                  key={category.id}
+                  onClick={() => navigate(`/discovery?view=grid&categoryId=${category.id}`)}
                   className="p-3.5 rounded-2xl bg-white/5 border border-white/5 hover:border-white/20 transition-all cursor-pointer flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-4">
-                    <div className={`w-11 h-11 rounded-full bg-${topic.color}-500/10 text-${topic.color}-400 flex items-center justify-center border border-${topic.color}-500/20 shadow-inner`}>
-                      <span className="material-symbols-outlined">{topic.icon}</span>
+                    <div className={`w-11 h-11 rounded-full ${category.bgClass} ${category.colorClass} flex items-center justify-center border ${category.borderClass} shadow-inner`}>
+                      <span className="material-symbols-outlined">{category.icon}</span>
                     </div>
-                    <span className="text-gray-200 font-bold text-sm tracking-tight">{topic.label}</span>
+                    <span className="text-gray-200 font-bold text-sm tracking-tight">{category.title}</span>
                   </div>
                   <span className="material-symbols-outlined text-gray-500 group-hover:text-white group-hover:translate-x-1 transition-all">chevron_right</span>
                 </div>
               ))}
+              {categories.length === 0 && (
+                <div className="text-center text-gray-500 text-sm py-4">No categories</div>
+              )}
             </div>
           </div>
 

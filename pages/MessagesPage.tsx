@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import ShareCourseModal from '../components/ShareCourseModal';
 import { Conversation, Message, Course } from '../types';
 import { useTranslation } from 'react-i18next';
+import { AIService, AIMessage } from '../services/ai.service';
 
 const MessagesPage: React.FC = () => {
   const { user } = useAuth();
@@ -22,6 +23,12 @@ const MessagesPage: React.FC = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [showCourseModal, setShowCourseModal] = useState(false);
   const { t } = useTranslation();
+
+  const AI_CONVERSATION_ID = 'scuti-ai-conversation';
+  const [aiMessages, setAiMessages] = useState<AIMessage[]>([
+    { role: 'assistant', content: t('ai.greetingFallback') }
+  ]);
+  const [isAiLoading, setIsAiLoading] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -108,6 +115,10 @@ const MessagesPage: React.FC = () => {
 
   useEffect(() => {
     if (selectedConversation) {
+      if (selectedConversation.id === AI_CONVERSATION_ID) {
+        scrollToBottom();
+        return;
+      }
       loadMessages(selectedConversation.id);
 
       // Mark as read immediately
@@ -258,6 +269,31 @@ const MessagesPage: React.FC = () => {
   const handleSendMessage = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!selectedConversation) return;
+
+    if (selectedConversation.id === AI_CONVERSATION_ID) {
+      if (!newMessage.trim() || isAiLoading) return;
+
+      const messageText = newMessage;
+      setNewMessage('');
+
+      const newHistory: AIMessage[] = [...aiMessages, { role: 'user', content: messageText }];
+      setAiMessages(newHistory);
+      setIsAiLoading(true);
+      scrollToBottom();
+
+      try {
+        const response = await AIService.chat(newHistory);
+        setAiMessages(prev => [...prev, { role: 'assistant', content: response.reply }]);
+      } catch (error) {
+        console.error("AI Chat Error", error);
+        setAiMessages(prev => [...prev, { role: 'assistant', content: t('ai.errorMessage') }]);
+      } finally {
+        setIsAiLoading(false);
+        scrollToBottom();
+      }
+      return;
+    }
+
     if (!newMessage.trim() && !selectedImage) return;
 
     const messageText = newMessage;
@@ -373,6 +409,33 @@ const MessagesPage: React.FC = () => {
           </div>
 
           <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-1">
+            {/* Hardcoded Scuti AI Contact */}
+            <div
+              onClick={() => setSelectedConversation({ id: AI_CONVERSATION_ID, createdAt: '', updatedAt: '', users: [], messages: [] })}
+              className={`p-4 rounded-2xl flex items-center gap-4 cursor-pointer transition-all border group relative overflow-hidden ${selectedConversation?.id === AI_CONVERSATION_ID ? 'bg-primary border-primary hover:bg-primary/90' : 'hover:bg-white/5 border-transparent bg-primary/5'}`}
+            >
+              <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-2xl -mr-16 -mt-16 pointer-events-none"></div>
+              <div className="relative shrink-0">
+                <div className="w-14 h-14 rounded-full bg-black/40 border border-primary/30 flex items-center justify-center shadow-inner group-hover:border-white transition-all">
+                  <span className="material-symbols-outlined text-2xl text-primary animate-pulse">auto_awesome</span>
+                </div>
+                <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-primary rounded-full border-2 border-[#15151E] animate-pulse"></div>
+              </div>
+              <div className="min-w-0 flex-1 relative z-10">
+                <div className="flex justify-between items-baseline mb-1">
+                  <h4 className={`font-bold truncate flex items-center gap-1.5 ${selectedConversation?.id === AI_CONVERSATION_ID ? 'text-scuti-dark' : 'text-primary'}`}>
+                    <span className="material-symbols-outlined text-[16px]">auto_awesome</span>
+                    {t('ai.scutiAiName')}
+                  </h4>
+                </div>
+                <div className="flex justify-between items-center gap-2">
+                  <p className={`text-sm truncate ${selectedConversation?.id === AI_CONVERSATION_ID ? 'text-scuti-dark/80 font-medium' : 'text-gray-400'}`}>
+                    {aiMessages.length > 0 ? aiMessages[aiMessages.length - 1].content : t('ai.scutiAiSubtitle')}
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {conversations.length === 0 ? (
               <div className="text-center text-gray-500 p-8 mt-10">
                 <span className="material-symbols-outlined text-4xl mb-3 opacity-50 block">inbox</span>
@@ -431,12 +494,21 @@ const MessagesPage: React.FC = () => {
               {/* Header */}
               <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between bg-white/[0.02] backdrop-blur-md sticky top-0 z-10">
                 <div className="flex items-center gap-4">
-                  <img src={getOtherUser(selectedConversation)?.avatarUrl || "https://picsum.photos/seed/user/200/200"} className="w-12 h-12 rounded-full object-cover" alt="User" />
+                  {selectedConversation.id === AI_CONVERSATION_ID ? (
+                    <div className="w-12 h-12 rounded-full bg-black/40 border border-primary/50 flex items-center justify-center shadow-inner shrink-0">
+                      <span className="material-symbols-outlined text-xl text-primary animate-pulse">auto_awesome</span>
+                    </div>
+                  ) : (
+                    <img src={getOtherUser(selectedConversation)?.avatarUrl || "https://picsum.photos/seed/user/200/200"} className="w-12 h-12 rounded-full object-cover shrink-0" alt="User" />
+                  )}
                   <div>
-                    <h3 className="text-lg font-bold text-white">{getOtherUser(selectedConversation)?.fullName || 'User'}</h3>
-                    <p className="text-sm text-green-400 font-medium flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                      {t('messages.online')}
+                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                      {selectedConversation.id === AI_CONVERSATION_ID ? t('ai.scutiAiName') : (getOtherUser(selectedConversation)?.fullName || 'User')}
+                      {selectedConversation.id === AI_CONVERSATION_ID && <span className="material-symbols-outlined text-primary text-[16px]">auto_awesome</span>}
+                    </h3>
+                    <p className={`text-sm font-medium flex items-center gap-1 ${selectedConversation.id === AI_CONVERSATION_ID ? 'text-primary' : 'text-green-400'}`}>
+                      <span className={`w-2 h-2 rounded-full animate-pulse ${selectedConversation.id === AI_CONVERSATION_ID ? 'bg-primary' : 'bg-green-400'}`}></span>
+                      {selectedConversation.id === AI_CONVERSATION_ID ? t('messages.online') : t('messages.online')}
                     </p>
                   </div>
                 </div>
@@ -447,9 +519,8 @@ const MessagesPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Messages History */}
               <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar relative">
-                {messages.length === 0 && (
+                {selectedConversation.id !== AI_CONVERSATION_ID && messages.length === 0 && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500 pointer-events-none">
                     <div className="w-24 h-24 rounded-full bg-white/5 flex items-center justify-center mb-4">
                       <span className="material-symbols-outlined text-4xl opacity-50">waving_hand</span>
@@ -459,115 +530,158 @@ const MessagesPage: React.FC = () => {
                   </div>
                 )}
 
-                {messages.map((msg, index) => {
-                  const isMine = msg.senderId === user?.id;
-                  const showAvatar = index === messages.length - 1 || messages[index + 1]?.senderId !== msg.senderId;
+                {selectedConversation.id === AI_CONVERSATION_ID ? (
+                  <>
+                    {aiMessages.map((msg, index) => {
+                      const isMine = msg.role === 'user';
+                      const showAvatar = index === aiMessages.length - 1 || aiMessages[index + 1]?.role !== msg.role;
 
-                  return (
-                    <div key={msg.id} className={`flex gap-3 ${isMine ? 'justify-end' : 'justify-start'}`}>
-                      {!isMine && (
-                        <div className="w-8 shrink-0 flex flex-col justify-end">
-                          {showAvatar && (
-                            <img src={getOtherUser(selectedConversation)?.avatarUrl || "https://picsum.photos/200"} className="w-8 h-8 rounded-full object-cover" alt="User" />
-                          )}
-                        </div>
-                      )}
-
-                      <div className={`max-w-[70%] flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
-                        <div className={`p-4 text-[15px] leading-relaxed relative group ${isMine ? 'bg-primary text-scuti-dark font-medium rounded-2xl rounded-tr-sm' : 'bg-white/5 border border-white/5 text-gray-200 rounded-2xl rounded-tl-sm'}`}>
-                          {msg.imageUrl && (
-                            <img src={msg.imageUrl} alt="Attachment" className="max-w-full rounded-lg mb-2 cursor-pointer hover:opacity-90 transition-opacity" />
-                          )}
-                          {/* Rich Text Parsing */}
-                          {(() => {
-                            if (!msg.content) return null;
-                            const content = msg.content;
-
-                            // 1. Detect Swap Request
-                            const swapMatch = content.match(/\[SWAP_REQUEST\]:\s*(https?:\/\/[^\s]+)/i);
-                            if (swapMatch) {
-                              const url = swapMatch[1];
-                              const prefix = content.replace(swapMatch[0], '').trim();
-                              return (
-                                <div className="flex flex-col gap-2">
-                                  {prefix && <span className="break-words whitespace-pre-wrap">{prefix}</span>}
-                                  <div className="mt-1 border border-scuti-dark/20 bg-black/10 rounded-xl p-4 max-w-sm w-full block">
-                                    <div className="flex items-center gap-2 mb-2">
-                                      <span className="material-symbols-outlined text-[18px]">swap_horiz</span>
-                                      <span className="font-bold text-sm tracking-wide">{t('messages.swapRequestTitle')}</span>
-                                    </div>
-                                    <p className="text-xs opacity-80 mb-4">{t('messages.swapRequestDesc')}</p>
-                                    <a href={url} target="_blank" rel="noreferrer" className="flex items-center justify-center w-full py-2 bg-scuti-dark text-white rounded-lg text-xs font-bold hover:bg-scuti-dark/80 transition-all">
-                                      {t('messages.viewDetails')}
-                                    </a>
-                                  </div>
+                      return (
+                        <div key={'ai-' + index} className={`flex gap-3 ${isMine ? 'justify-end' : 'justify-start'} animate-fade-in-up`}>
+                          {!isMine && (
+                            <div className="w-8 shrink-0 flex flex-col justify-end">
+                              {showAvatar && (
+                                <div className="w-8 h-8 rounded-full bg-black/40 border border-primary/30 flex items-center justify-center shadow-inner">
+                                  <span className="material-symbols-outlined text-sm text-primary animate-pulse">auto_awesome</span>
                                 </div>
-                              );
-                            }
+                              )}
+                            </div>
+                          )}
 
-                            // 2. Detect Course Link
-                            const courseMatch = content.match(/(https?:\/\/[^\s]+#?\/course\/[a-zA-Z0-9-]+)/i);
-                            if (courseMatch) {
-                              const url = courseMatch[1];
-                              const parts = content.split(url);
-                              return (
-                                <div className="flex flex-col gap-2">
-                                  {parts[0] && <span className="break-words whitespace-pre-wrap">{parts[0]}</span>}
-                                  <a href={url} target="_blank" rel="noreferrer" className="mt-1 border border-white/10 bg-black/20 hover:bg-black/30 transition-all rounded-xl p-3 max-w-sm w-full relative overflow-hidden group/card block">
-                                    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-purple-500/20 to-transparent rounded-bl-full pointer-events-none"></div>
-                                    <div className="flex items-center gap-3 mb-2 relative z-10">
-                                      <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
-                                        <span className="material-symbols-outlined text-purple-400 text-[18px]">school</span>
-                                      </div>
-                                      <span className="font-bold text-sm text-white">{t('messages.courseShared')}</span>
-                                    </div>
-                                    <p className="text-xs text-gray-400 truncate relative z-10">{url}</p>
-                                  </a>
-                                  {parts[1] && <span className="break-words whitespace-pre-wrap">{parts[1]}</span>}
-                                </div>
-                              );
-                            }
-
-                            // 3. Fallback: Normal links
-                            const urlRegex = /(https?:\/\/[^\s]+)/g;
-                            const splitContent = content.split(urlRegex);
-                            return (
-                              <span className="break-words whitespace-pre-wrap">
-                                {splitContent.map((part, i) => {
-                                  if (part.match(urlRegex)) {
-                                    return <a key={i} href={part} target="_blank" rel="noreferrer" className="underline underline-offset-2 opacity-80 hover:opacity-100">{part}</a>;
-                                  }
-                                  return part;
-                                })}
-                              </span>
-                            );
-                          })()}
-
-                          {/* Message Actions (Hover) */}
-                          <div className={`absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex gap-1 ${isMine ? '-left-14' : '-right-14'}`}>
-                            <button className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20">
-                              <span className="material-symbols-outlined text-[14px]">reply</span>
-                            </button>
-                            <button className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20">
-                              <span className="material-symbols-outlined text-[14px]">more_horiz</span>
-                            </button>
+                          <div className={`max-w-[85%] md:max-w-[70%] flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
+                            <div className={`p-4 text-[15px] leading-relaxed relative group shadow-sm ${isMine ? 'bg-primary text-scuti-dark font-medium rounded-2xl rounded-tr-sm shadow-primary/10' : 'bg-white/5 border border-white/5 text-gray-200 rounded-2xl rounded-tl-sm'}`}>
+                              <span className="break-words whitespace-pre-wrap">{msg.content}</span>
+                            </div>
                           </div>
                         </div>
-                        <span className={`text-[11px] text-gray-500 mt-1 flex items-center gap-1 ${isMine ? 'justify-end' : 'justify-start'}`}>
-                          {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          {isMine && (
-                            <span className={`material-symbols-outlined text-[14px] ${msg.isRead ? 'text-primary' : 'text-gray-500'}`}>
-                              done_all
-                            </span>
-                          )}
-                        </span>
+                      );
+                    })}
+                    {isAiLoading && (
+                      <div className="flex gap-3 justify-start items-end animate-fade-in-up">
+                        <div className="w-8 shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-black/40 border border-primary/30 flex items-center justify-center shadow-inner">
+                            <span className="material-symbols-outlined text-sm text-primary animate-pulse">auto_awesome</span>
+                          </div>
+                        </div>
+                        <div className="bg-white/5 border border-white/5 rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5 h-[46px]">
+                          <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                          <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                          <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></span>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    )}
+                  </>
+                ) : (
+                  messages.map((msg, index) => {
+                    const isMine = msg.senderId === user?.id;
+                    const showAvatar = index === messages.length - 1 || messages[index + 1]?.senderId !== msg.senderId;
+
+                    return (
+                      <div key={msg.id} className={`flex gap-3 ${isMine ? 'justify-end' : 'justify-start'}`}>
+                        {!isMine && (
+                          <div className="w-8 shrink-0 flex flex-col justify-end">
+                            {showAvatar && (
+                              <img src={getOtherUser(selectedConversation)?.avatarUrl || "https://picsum.photos/200"} className="w-8 h-8 rounded-full object-cover" alt="User" />
+                            )}
+                          </div>
+                        )}
+
+                        <div className={`max-w-[70%] flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
+                          <div className={`p-4 text-[15px] leading-relaxed relative group ${isMine ? 'bg-primary text-scuti-dark font-medium rounded-2xl rounded-tr-sm' : 'bg-white/5 border border-white/5 text-gray-200 rounded-2xl rounded-tl-sm'}`}>
+                            {msg.imageUrl && (
+                              <img src={msg.imageUrl} alt="Attachment" className="max-w-full rounded-lg mb-2 cursor-pointer hover:opacity-90 transition-opacity" />
+                            )}
+                            {/* Rich Text Parsing */}
+                            {(() => {
+                              if (!msg.content) return null;
+                              const content = msg.content;
+
+                              // 1. Detect Swap Request
+                              const swapMatch = content.match(/\[SWAP_REQUEST\]:\s*(https?:\/\/[^\s]+)/i);
+                              if (swapMatch) {
+                                const url = swapMatch[1];
+                                const prefix = content.replace(swapMatch[0], '').trim();
+                                return (
+                                  <div className="flex flex-col gap-2">
+                                    {prefix && <span className="break-words whitespace-pre-wrap">{prefix}</span>}
+                                    <div className="mt-1 border border-scuti-dark/20 bg-black/10 rounded-xl p-4 max-w-sm w-full block">
+                                      <div className="flex items-center gap-2 mb-2">
+                                        <span className="material-symbols-outlined text-[18px]">swap_horiz</span>
+                                        <span className="font-bold text-sm tracking-wide">{t('messages.swapRequestTitle')}</span>
+                                      </div>
+                                      <p className="text-xs opacity-80 mb-4">{t('messages.swapRequestDesc')}</p>
+                                      <a href={url} target="_blank" rel="noreferrer" className="flex items-center justify-center w-full py-2 bg-scuti-dark text-white rounded-lg text-xs font-bold hover:bg-scuti-dark/80 transition-all">
+                                        {t('messages.viewDetails')}
+                                      </a>
+                                    </div>
+                                  </div>
+                                );
+                              }
+
+                              // 2. Detect Course Link
+                              const courseMatch = content.match(/(https?:\/\/[^\s]+#?\/course\/[a-zA-Z0-9-]+)/i);
+                              if (courseMatch) {
+                                const url = courseMatch[1];
+                                const parts = content.split(url);
+                                return (
+                                  <div className="flex flex-col gap-2">
+                                    {parts[0] && <span className="break-words whitespace-pre-wrap">{parts[0]}</span>}
+                                    <a href={url} target="_blank" rel="noreferrer" className="mt-1 border border-white/10 bg-black/20 hover:bg-black/30 transition-all rounded-xl p-3 max-w-sm w-full relative overflow-hidden group/card block">
+                                      <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-purple-500/20 to-transparent rounded-bl-full pointer-events-none"></div>
+                                      <div className="flex items-center gap-3 mb-2 relative z-10">
+                                        <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
+                                          <span className="material-symbols-outlined text-purple-400 text-[18px]">school</span>
+                                        </div>
+                                        <span className="font-bold text-sm text-white">{t('messages.courseShared')}</span>
+                                      </div>
+                                      <p className="text-xs text-gray-400 truncate relative z-10">{url}</p>
+                                    </a>
+                                    {parts[1] && <span className="break-words whitespace-pre-wrap">{parts[1]}</span>}
+                                  </div>
+                                );
+                              }
+
+                              // 3. Fallback: Normal links
+                              const urlRegex = /(https?:\/\/[^\s]+)/g;
+                              const splitContent = content.split(urlRegex);
+                              return (
+                                <span className="break-words whitespace-pre-wrap">
+                                  {splitContent.map((part, i) => {
+                                    if (part.match(urlRegex)) {
+                                      return <a key={i} href={part} target="_blank" rel="noreferrer" className="underline underline-offset-2 opacity-80 hover:opacity-100">{part}</a>;
+                                    }
+                                    return part;
+                                  })}
+                                </span>
+                              );
+                            })()}
+
+                            {/* Message Actions (Hover) */}
+                            <div className={`absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex gap-1 ${isMine ? '-left-14' : '-right-14'}`}>
+                              <button className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20">
+                                <span className="material-symbols-outlined text-[14px]">reply</span>
+                              </button>
+                              <button className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20">
+                                <span className="material-symbols-outlined text-[14px]">more_horiz</span>
+                              </button>
+                            </div>
+                          </div>
+                          <span className={`text-[11px] text-gray-500 mt-1 flex items-center gap-1 ${isMine ? 'justify-end' : 'justify-start'}`}>
+                            {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {isMine && (
+                              <span className={`material-symbols-outlined text-[14px] ${msg.isRead ? 'text-primary' : 'text-gray-500'}`}>
+                                done_all
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
 
                 {/* Typing Indicator */}
-                {getOtherUser(selectedConversation)?.id && typingUsers[getOtherUser(selectedConversation)!.id] && (
+                {selectedConversation.id !== AI_CONVERSATION_ID && getOtherUser(selectedConversation)?.id && typingUsers[getOtherUser(selectedConversation)!.id] && (
                   <div className="flex gap-3 justify-start items-end animate-fade-in-up">
                     <div className="w-8 shrink-0">
                       <img src={getOtherUser(selectedConversation)?.avatarUrl || "https://picsum.photos/200"} className="w-8 h-8 rounded-full object-cover" alt="User" />
@@ -627,9 +741,9 @@ const MessagesPage: React.FC = () => {
                       value={newMessage}
                       onChange={onInputChange}
                       onBlur={onInputBlur}
-                      placeholder={isUploading ? t('messages.uploadingImage') : t('messages.typeMessage')}
-                      disabled={isUploading}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-4 pr-12 py-3.5 text-white placeholder:text-gray-500 focus:outline-none focus:border-primary/50 focus:bg-white/10 transition-all font-medium disabled:opacity-50"
+                      placeholder={isAiLoading ? t('ai.typing') : isUploading ? t('messages.uploadingImage') : t('messages.typeMessage')}
+                      disabled={isUploading || isAiLoading}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-4 pr-12 py-3.5 text-white placeholder:text-gray-500 focus:outline-none focus:border-primary/50 focus:bg-white/10 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                     />
                     <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors">
                       <span className="material-symbols-outlined">sentiment_satisfied</span>
@@ -638,10 +752,10 @@ const MessagesPage: React.FC = () => {
 
                   <button
                     type="submit"
-                    disabled={isUploading || (!newMessage.trim() && !selectedImage)}
+                    disabled={isUploading || isAiLoading || (!newMessage.trim() && !selectedImage)}
                     className="w-12 h-12 shrink-0 bg-primary text-scuti-dark font-bold rounded-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed group shadow-[0_0_15px_rgba(202,240,60,0.3)] hover:shadow-[0_0_25px_rgba(202,240,60,0.5)]"
                   >
-                    {isUploading ? (
+                    {(isUploading || isAiLoading) ? (
                       <div className="size-5 border-2 border-[#12121A] border-t-transparent rounded-full animate-spin"></div>
                     ) : (
                       <span className="material-symbols-outlined md-18 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">send</span>
