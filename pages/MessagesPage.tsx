@@ -25,9 +25,10 @@ const MessagesPage: React.FC = () => {
   const { t } = useTranslation();
 
   const AI_CONVERSATION_ID = 'scuti-ai-conversation';
-  const [aiMessages, setAiMessages] = useState<AIMessage[]>([
-    { role: 'assistant', content: t('ai.greetingFallback') }
-  ]);
+  const AI_EMAIL = 'ai@scuti.com';
+  const AI_NAME = 'Scuti AI';
+  // We don't need aiMessages local state anymore as the backend handles the history
+  // but we can use a local state just to track if we need to fetch the greeting.
   const [isAiLoading, setIsAiLoading] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -43,6 +44,15 @@ const MessagesPage: React.FC = () => {
     const sorted = [...convs].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
 
     for (const c of sorted) {
+      if (conversationIsAI(c)) {
+        // Only keep the first AI conversation we see
+        if (!seenUsers.has('scuti-ai-placeholder')) {
+          seenUsers.add('scuti-ai-placeholder');
+          unique.push(c);
+        }
+        continue;
+      }
+
       const otherUser = c.users?.find(u => u.id !== currentUserId);
       if (!otherUser) {
         unique.push(c);
@@ -78,6 +88,19 @@ const MessagesPage: React.FC = () => {
 
         // Optional: clear the state so it doesn't re-trigger on reload
         window.history.replaceState({}, document.title)
+      }
+      // If no explicit selected conversation, try to auto-open Scuti AI convo
+      if (!selectedConversation) {
+        let aiConv = loadedData?.find(c => conversationIsAI(c));
+        if (!aiConv) {
+          aiConv = {
+            id: AI_CONVERSATION_ID,
+            users: [{ id: 'scuti-ai-placeholder', fullName: AI_NAME, avatarUrl: '', email: AI_EMAIL }],
+            messages: [],
+            updatedAt: new Date().toISOString()
+          } as Conversation;
+        }
+        setSelectedConversation(aiConv);
       }
     });
   }, [location.state]);
@@ -115,11 +138,19 @@ const MessagesPage: React.FC = () => {
 
   useEffect(() => {
     if (selectedConversation) {
-      if (selectedConversation.id === AI_CONVERSATION_ID) {
+      // For placeholder AI conversation (no real backend conversation yet)
+      if (selectedConversation.id === AI_CONVERSATION_ID && !conversationIsAI(selectedConversation)) {
         scrollToBottom();
         return;
       }
-      loadMessages(selectedConversation.id);
+
+      // For real conversations (including AI), load messages
+      loadMessages(selectedConversation.id).then(loadedMessages => {
+        // Auto-fetch greeting if it's the AI conversation and it's completely empty
+        if (conversationIsAI(selectedConversation) && loadedMessages && loadedMessages.length === 0) {
+          fetchAiGreeting(selectedConversation.id);
+        }
+      });
 
       // Mark as read immediately
       ChatService.markAsRead(selectedConversation.id).then(() => {
@@ -204,8 +235,35 @@ const MessagesPage: React.FC = () => {
       const data = await ChatService.getMessages(id);
       setMessages(data);
       scrollToBottom();
+      return data;
     } catch (error) {
       console.error("Failed to load messages", error);
+      return [];
+    }
+  };
+
+  const fetchAiGreeting = async (conversationId: string) => {
+    setIsAiLoading(true);
+    try {
+      const response = await AIService.getGreeting();
+      // Only set it locally so the user sees it immediately. 
+      // A better approach is if the backend initializes it, but we'll show it locally and send it as context on next chat.
+      const aiGreetingMsg: Message = {
+        id: 'temp-greeting-' + Date.now(),
+        conversationId,
+        senderId: 'scuti-ai-placeholder', // Doesn't match user.id so it shows on the left
+        content: response.reply,
+        imageUrl: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        isRead: true
+      };
+      setMessages(prev => [...prev, aiGreetingMsg]);
+      scrollToBottom();
+    } catch (error) {
+      console.error("Failed to fetch initial AI greeting", error);
+    } finally {
+      setIsAiLoading(false);
     }
   };
 
@@ -270,23 +328,72 @@ const MessagesPage: React.FC = () => {
     if (e) e.preventDefault();
     if (!selectedConversation) return;
 
-    if (selectedConversation.id === AI_CONVERSATION_ID) {
+    if (selectedConversation.id === AI_CONVERSATION_ID || conversationIsAI(selectedConversation)) {
       if (!newMessage.trim() || isAiLoading) return;
 
       const messageText = newMessage;
       setNewMessage('');
-
-      const newHistory: AIMessage[] = [...aiMessages, { role: 'user', content: messageText }];
-      setAiMessages(newHistory);
       setIsAiLoading(true);
+
+      // Optimistically add user message to UI
+      const optimisticMsg: Message = {
+        id: 'temp-msg-' + Date.now(),
+        conversationId: selectedConversation.id,
+        senderId: user?.id || '',
+        content: messageText,
+        imageUrl: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        isRead: true
+      };
+      setMessages(prev => [...prev, optimisticMsg]);
       scrollToBottom();
 
       try {
-        const response = await AIService.chat(newHistory);
-        setAiMessages(prev => [...prev, { role: 'assistant', content: response.reply }]);
+        // Build history from displayed messages
+        const allMessages: AIMessage[] = messages.concat(optimisticMsg).map(m => ({
+          role: m.senderId === user?.id ? 'user' : 'assistant',
+          content: m.content || ''
+        }));
+
+        const response = await AIService.chat(allMessages);
+
+        // Optimistically add AI response to UI
+        const optimisticAiMsg: Message = {
+          id: 'temp-ai-msg-' + Date.now(),
+          conversationId: selectedConversation.id,
+          senderId: 'scuti-ai-placeholder',
+          content: response.reply,
+          imageUrl: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          isRead: true
+        };
+
+        setMessages(prev => [...prev, optimisticAiMsg]);
+
+        // After the chat is done, reload the conversation from backend so both messages get their real IDs from the DB.
+        // Wait a slight moment because the backend might still be saving the conversational state if it's asynchronous.
+        setTimeout(async () => {
+          const updated = await loadConversations();
+          const aiConv = updated?.find(c => conversationIsAI(c));
+          if (aiConv) {
+            // Update inbox view softly
+            setConversations(prev => {
+              const items = [...prev];
+              const idx = items.findIndex(c => c.id === aiConv.id);
+              if (idx !== -1) items[idx] = aiConv;
+              return items;
+            });
+            // Background load real messages
+            const realMessages = await ChatService.getMessages(aiConv.id);
+            setMessages(realMessages);
+          }
+        }, 500);
+
       } catch (error) {
         console.error("AI Chat Error", error);
-        setAiMessages(prev => [...prev, { role: 'assistant', content: t('ai.errorMessage') }]);
+        alert(t('ai.errorMessage') || "Hubo un error de conexión con Scuti AI");
       } finally {
         setIsAiLoading(false);
         scrollToBottom();
@@ -382,6 +489,11 @@ const MessagesPage: React.FC = () => {
     return conv.users.find(u => u.id !== user.id);
   };
 
+  const conversationIsAI = (conv: Conversation | null | undefined) => {
+    if (!conv || !conv.users) return false;
+    return conv.users.some(u => u.email === AI_EMAIL || u.name === AI_NAME || u.fullName === AI_NAME);
+  };
+
   // Helper to count unread messages in a conversation (where I am not the sender and it's unread)
   const getUnreadCount = (conv: Conversation) => {
     if (!conv.messages || !user) return 0;
@@ -409,81 +521,102 @@ const MessagesPage: React.FC = () => {
           </div>
 
           <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-1">
-            {/* Hardcoded Scuti AI Contact */}
-            <div
-              onClick={() => setSelectedConversation({ id: AI_CONVERSATION_ID, createdAt: '', updatedAt: '', users: [], messages: [] })}
-              className={`p-4 rounded-2xl flex items-center gap-4 cursor-pointer transition-all border group relative overflow-hidden ${selectedConversation?.id === AI_CONVERSATION_ID ? 'bg-primary border-primary hover:bg-primary/90' : 'hover:bg-white/5 border-transparent bg-primary/5'}`}
-            >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-2xl -mr-16 -mt-16 pointer-events-none"></div>
-              <div className="relative shrink-0">
-                <div className="w-14 h-14 rounded-full bg-black/40 border border-primary/30 flex items-center justify-center shadow-inner group-hover:border-white transition-all">
-                  <span className="material-symbols-outlined text-2xl text-primary animate-pulse">auto_awesome</span>
-                </div>
-                <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-primary rounded-full border-2 border-[#15151E] animate-pulse"></div>
-              </div>
-              <div className="min-w-0 flex-1 relative z-10">
-                <div className="flex justify-between items-baseline mb-1">
-                  <h4 className={`font-bold truncate flex items-center gap-1.5 ${selectedConversation?.id === AI_CONVERSATION_ID ? 'text-scuti-dark' : 'text-primary'}`}>
-                    <span className="material-symbols-outlined text-[16px]">auto_awesome</span>
-                    {t('ai.scutiAiName')}
-                  </h4>
-                </div>
-                <div className="flex justify-between items-center gap-2">
-                  <p className={`text-sm truncate ${selectedConversation?.id === AI_CONVERSATION_ID ? 'text-scuti-dark/80 font-medium' : 'text-gray-400'}`}>
-                    {aiMessages.length > 0 ? aiMessages[aiMessages.length - 1].content : t('ai.scutiAiSubtitle')}
-                  </p>
-                </div>
-              </div>
-            </div>
-
             {conversations.length === 0 ? (
               <div className="text-center text-gray-500 p-8 mt-10">
                 <span className="material-symbols-outlined text-4xl mb-3 opacity-50 block">inbox</span>
                 {t('messages.noConversations')}
               </div>
-            ) : conversations.map(conv => {
-              const otherUser = getOtherUser(conv);
-              const lastMessage = conv.messages && conv.messages.length > 0 ? conv.messages[0] : null;
-              const unreadCount = getUnreadCount(conv);
-              const isSelected = selectedConversation?.id === conv.id;
+            ) : (() => {
+              // Separate AI conversation from others
+              let aiConv = conversations.find(c => conversationIsAI(c));
+              if (!aiConv) {
+                aiConv = {
+                  id: AI_CONVERSATION_ID,
+                  users: [{ id: 'scuti-ai-placeholder', fullName: AI_NAME, avatarUrl: '', email: AI_EMAIL }],
+                  messages: [],
+                  updatedAt: new Date().toISOString()
+                } as Conversation;
+              }
+              const otherConvs = conversations.filter(c => c.id !== aiConv?.id && !conversationIsAI(c));
 
               return (
-                <div
-                  key={conv.id}
-                  onClick={() => setSelectedConversation(conv)}
-                  className={`p-4 rounded-2xl flex items-center gap-4 cursor-pointer transition-all border group ${isSelected ? 'bg-primary border-primary hover:bg-primary/90' : 'hover:bg-white/5 border-transparent'}`}
-                >
-                  <div className="relative shrink-0">
-                    <img src={otherUser?.avatarUrl || "https://picsum.photos/seed/user/200/200"} className="w-14 h-14 rounded-full object-cover border-2 border-transparent group-hover:border-white/20 transition-all" alt="User" />
-                    {/* Optional Online Badge */}
-                    <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-[#15151E]"></div>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex justify-between items-baseline mb-1">
-                      <h4 className={`font-bold truncate ${isSelected ? 'text-scuti-dark' : 'text-white'}`}>
-                        {otherUser?.fullName || t('messages.unknownUser')}
-                      </h4>
-                      {lastMessage && (
-                        <span className={`text-xs whitespace-nowrap ml-2 ${isSelected ? 'text-scuti-dark/70' : 'text-gray-500'}`}>
-                          {new Date(lastMessage.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                      )}
+                <>
+                  {/* Scuti AI - Fixed at top with special styling */}
+                  {aiConv && (
+                    <div
+                      key={aiConv.id}
+                      onClick={() => setSelectedConversation(aiConv)}
+                      className={`p-4 rounded-2xl flex items-center gap-4 cursor-pointer transition-all border group relative overflow-hidden ${selectedConversation?.id === aiConv.id ? 'bg-primary border-primary hover:bg-primary/90' : 'hover:bg-white/5 border-transparent bg-primary/5'}`}
+                    >
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-2xl -mr-16 -mt-16 pointer-events-none"></div>
+                      <div className="relative shrink-0">
+                        <div className="w-14 h-14 rounded-full bg-black/40 border border-primary/30 flex items-center justify-center shadow-inner group-hover:border-white transition-all">
+                          <span className="material-symbols-outlined text-2xl text-primary animate-pulse">auto_awesome</span>
+                        </div>
+                        <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-primary rounded-full border-2 border-[#15151E] animate-pulse"></div>
+                      </div>
+                      <div className="min-w-0 flex-1 relative z-10">
+                        <div className="flex justify-between items-baseline mb-1">
+                          <h4 className={`font-bold truncate ${selectedConversation?.id === aiConv.id ? 'text-scuti-dark' : 'text-primary'}`}>
+                            {t('ai.scutiAiName')}
+                          </h4>
+                        </div>
+                        <div className="flex justify-between items-center gap-2">
+                          <p className={`text-sm truncate ${selectedConversation?.id === aiConv.id ? 'text-scuti-dark/80 font-medium' : 'text-gray-400'}`}>
+                            {aiConv.messages && aiConv.messages.length > 0 ? aiConv.messages[0]?.content : t('ai.scutiAiSubtitle')}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex justify-between items-center gap-2">
-                      <p className={`text-sm truncate ${isSelected ? 'text-scuti-dark/80 font-medium' : (unreadCount > 0 ? 'text-white font-medium' : 'text-gray-400')}`}>
-                        {lastMessage?.content || (lastMessage?.imageUrl ? t('messages.photo') : t('messages.noMessagesYet'))}
-                      </p>
-                      {/* Unread Badge */}
-                      {unreadCount > 0 && !isSelected && (
-                        <span className="bg-primary text-scuti-dark text-xs font-bold px-2 py-0.5 rounded-full shrink-0">
-                          {unreadCount}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                  )}
+
+                  {/* Other conversations */}
+                  {otherConvs.map(conv => {
+                    const otherUser = getOtherUser(conv);
+                    const lastMessage = conv.messages && conv.messages.length > 0 ? conv.messages[0] : null;
+                    const unreadCount = getUnreadCount(conv);
+                    const isSelected = selectedConversation?.id === conv.id;
+
+                    return (
+                      <div
+                        key={conv.id}
+                        onClick={() => setSelectedConversation(conv)}
+                        className={`p-4 rounded-2xl flex items-center gap-4 cursor-pointer transition-all border group ${isSelected ? 'bg-primary border-primary hover:bg-primary/90' : 'hover:bg-white/5 border-transparent'}`}
+                      >
+                        <div className="relative shrink-0">
+                          <img src={otherUser?.avatarUrl || "https://picsum.photos/seed/user/200/200"} className="w-14 h-14 rounded-full object-cover border-2 border-transparent group-hover:border-white/20 transition-all" alt="User" />
+                          {/* Optional Online Badge */}
+                          <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-[#15151E]"></div>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex justify-between items-baseline mb-1">
+                            <h4 className={`font-bold truncate ${isSelected ? 'text-scuti-dark' : 'text-white'}`}>
+                              {otherUser?.fullName || t('messages.unknownUser')}
+                            </h4>
+                            {lastMessage && (
+                              <span className={`text-xs whitespace-nowrap ml-2 ${isSelected ? 'text-scuti-dark/70' : 'text-gray-500'}`}>
+                                {new Date(lastMessage.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex justify-between items-center gap-2">
+                            <p className={`text-sm truncate ${isSelected ? 'text-scuti-dark/80 font-medium' : (unreadCount > 0 ? 'text-white font-medium' : 'text-gray-400')}`}>
+                              {lastMessage?.content || (lastMessage?.imageUrl ? t('messages.photo') : t('messages.noMessagesYet'))}
+                            </p>
+                            {/* Unread Badge */}
+                            {unreadCount > 0 && !isSelected && (
+                              <span className="bg-primary text-scuti-dark text-xs font-bold px-2 py-0.5 rounded-full shrink-0">
+                                {unreadCount}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </>
               );
-            })}
+            })()}
           </div>
         </div>
 
@@ -494,21 +627,20 @@ const MessagesPage: React.FC = () => {
               {/* Header */}
               <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between bg-white/[0.02] backdrop-blur-md sticky top-0 z-10">
                 <div className="flex items-center gap-4">
-                  {selectedConversation.id === AI_CONVERSATION_ID ? (
+                  {((selectedConversation.id === AI_CONVERSATION_ID) || conversationIsAI(selectedConversation)) ? (
                     <div className="w-12 h-12 rounded-full bg-black/40 border border-primary/50 flex items-center justify-center shadow-inner shrink-0">
                       <span className="material-symbols-outlined text-xl text-primary animate-pulse">auto_awesome</span>
                     </div>
                   ) : (
                     <img src={getOtherUser(selectedConversation)?.avatarUrl || "https://picsum.photos/seed/user/200/200"} className="w-12 h-12 rounded-full object-cover shrink-0" alt="User" />
                   )}
+
                   <div>
                     <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                      {selectedConversation.id === AI_CONVERSATION_ID ? t('ai.scutiAiName') : (getOtherUser(selectedConversation)?.fullName || 'User')}
-                      {selectedConversation.id === AI_CONVERSATION_ID && <span className="material-symbols-outlined text-primary text-[16px]">auto_awesome</span>}
+                      {((selectedConversation.id === AI_CONVERSATION_ID) || conversationIsAI(selectedConversation)) ? t('ai.scutiAiName') : (getOtherUser(selectedConversation)?.fullName || 'User')}
                     </h3>
-                    <p className={`text-sm font-medium flex items-center gap-1 ${selectedConversation.id === AI_CONVERSATION_ID ? 'text-primary' : 'text-green-400'}`}>
-                      <span className={`w-2 h-2 rounded-full animate-pulse ${selectedConversation.id === AI_CONVERSATION_ID ? 'bg-primary' : 'bg-green-400'}`}></span>
-                      {selectedConversation.id === AI_CONVERSATION_ID ? t('messages.online') : t('messages.online')}
+                    <p className={`text-sm font-medium flex items-center gap-1 ${((selectedConversation.id === AI_CONVERSATION_ID) || conversationIsAI(selectedConversation)) ? 'text-primary' : 'text-green-400'}`}>
+                      {((selectedConversation.id === AI_CONVERSATION_ID) || conversationIsAI(selectedConversation)) ? t('ai.scutiAiSubtitle') : t('messages.online')}
                     </p>
                   </div>
                 </div>
@@ -532,9 +664,9 @@ const MessagesPage: React.FC = () => {
 
                 {selectedConversation.id === AI_CONVERSATION_ID ? (
                   <>
-                    {aiMessages.map((msg, index) => {
-                      const isMine = msg.role === 'user';
-                      const showAvatar = index === aiMessages.length - 1 || aiMessages[index + 1]?.role !== msg.role;
+                    {messages.map((msg, index) => {
+                      const isMine = msg.senderId === user?.id;
+                      const showAvatar = index === messages.length - 1 || messages[index + 1]?.senderId !== msg.senderId;
 
                       return (
                         <div key={'ai-' + index} className={`flex gap-3 ${isMine ? 'justify-end' : 'justify-start'} animate-fade-in-up`}>
@@ -680,8 +812,24 @@ const MessagesPage: React.FC = () => {
                   })
                 )}
 
-                {/* Typing Indicator */}
-                {selectedConversation.id !== AI_CONVERSATION_ID && getOtherUser(selectedConversation)?.id && typingUsers[getOtherUser(selectedConversation)!.id] && (
+                {/* AI Typing Indicator for Real DB Conversation */}
+                {selectedConversation.id !== AI_CONVERSATION_ID && conversationIsAI(selectedConversation) && isAiLoading && (
+                  <div className="flex gap-3 justify-start items-end animate-fade-in-up">
+                    <div className="w-8 shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-black/40 border border-primary/30 flex items-center justify-center shadow-inner">
+                        <span className="material-symbols-outlined text-sm text-primary animate-pulse">auto_awesome</span>
+                      </div>
+                    </div>
+                    <div className="bg-white/5 border border-white/5 rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5 h-[46px]">
+                      <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                      <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                      <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Normal Typing Indicator */}
+                {selectedConversation.id !== AI_CONVERSATION_ID && !conversationIsAI(selectedConversation) && getOtherUser(selectedConversation)?.id && typingUsers[getOtherUser(selectedConversation)!.id] && (
                   <div className="flex gap-3 justify-start items-end animate-fade-in-up">
                     <div className="w-8 shrink-0">
                       <img src={getOtherUser(selectedConversation)?.avatarUrl || "https://picsum.photos/200"} className="w-8 h-8 rounded-full object-cover" alt="User" />

@@ -140,25 +140,7 @@ const CourseReviewPage: React.FC = () => {
                             </div>
                         )}
 
-                        {/* Validation Display */}
-                        {(!course?.title || !course?.categoryId || (!course?.price && course?.price !== 0) || !course.startDate) && (
-                            <div className="p-6 bg-red-500/5 border border-red-500/20 rounded-2xl space-y-4 relative overflow-hidden">
-                                <div className="flex items-center gap-3 relative z-10">
-                                    <div className="w-10 h-10 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center border border-red-500/20">
-                                        <span className="material-symbols-outlined text-xl">warning</span>
-                                    </div>
-                                    <div>
-                                        <p className="font-bold text-sm text-white">{t('courseReview.incompleteDetails')}</p>
-                                        <div className="text-[10px] text-red-400 font-bold uppercase tracking-widest flex flex-col gap-1 mt-1">
-                                            {!course?.title && <span>{t('courseReview.missingTitle')}</span>}
-                                            {!course?.categoryId && <span>{t('courseReview.missingCategory')}</span>}
-                                            {(!course?.price && course?.price !== 0) && <span>{t('courseReview.missingPrice')}</span>}
-                                            {/* Add more checks as needed */}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
+                        {/* Validation Display Removed as per user request */}
                     </div>
 
                     <div className="flex flex-col sm:flex-row justify-between items-center pt-6 pb-20 gap-6">

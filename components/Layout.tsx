@@ -26,9 +26,9 @@ const Layout: React.FC<LayoutProps> = ({ children, onLogout }) => {
       </main>
 
       {/* Shared Create Modal */}
-      <CreateModal 
-        isOpen={isCreateModalOpen} 
-        onClose={() => setIsCreateModalOpen(false)} 
+      <CreateModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
       />
     </div>
   );

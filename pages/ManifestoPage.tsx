@@ -21,9 +21,49 @@ const ManifestoPage: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
 
+    // helper to validate URL
+    const isValidUrl = (url: string) => {
+        try {
+            new URL(url);
+            return true;
+        } catch {
+            return false;
+        }
+    };
+
+    /**
+     * Performs client-side validation and returns a string error or null.
+     */
+    const validateForm = (): string | null => {
+        const errors: string[] = [];
+        if (!headline.trim()) errors.push(t('manifesto.validationHeadline'));
+        if (!bio.trim()) errors.push(t('manifesto.validationBio'));
+        if (yearsOfExp === '' || yearsOfExp < 0) errors.push(t('manifesto.validationExperience'));
+        if (portfolioUrl && portfolioUrl.trim() !== '' && !isValidUrl(portfolioUrl)) errors.push(t('manifesto.invalidUrl'));
+        if (avatarFile) {
+            const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!allowed.includes(avatarFile.type)) errors.push(t('manifesto.invalidAvatarType'));
+            if (avatarFile.size > 20 * 1024 * 1024) errors.push(t('manifesto.avatarTooLarge'));
+        }
+        return errors.length > 0 ? errors.join(' ') : null;
+    };
+
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
             const file = e.target.files[0];
+            // validate before accepting
+            const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!allowed.includes(file.type)) {
+                setError(t('manifesto.invalidAvatarType'));
+                return;
+            }
+            // backend accepts files up to 20MB now
+            if (file.size > 20 * 1024 * 1024) {
+                setError(t('manifesto.avatarTooLarge'));
+                return;
+            }
+
+            setError(null);
             setAvatarFile(file);
             setAvatarPreview(URL.createObjectURL(file));
         }
@@ -36,6 +76,13 @@ const ManifestoPage: React.FC = () => {
     };
 
     const handleSubmit = async () => {
+        // run client side validation first
+        const validationError = validateForm();
+        if (validationError) {
+            setError(validationError);
+            return;
+        }
+
         setSubmitting(true);
         setError(null);
         try {
@@ -151,11 +198,11 @@ const ManifestoPage: React.FC = () => {
 
                             <form className="flex flex-col gap-6" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
                                 {error && (
-                                    <div className="bg-red-500/10 border border-red-500/50 text-red-200 px-4 py-3 rounded-xl text-sm flex items-center gap-2 animate-pulse">
-                                        <span className="material-symbols-outlined text-lg">error</span>
-                                        {error}
-                                    </div>
-                                )}
+                                <div role="alert" className="bg-red-500/10 border border-red-500/50 text-red-200 px-4 py-3 rounded-xl text-sm flex items-center gap-2 animate-pulse">
+                                    <span className="material-symbols-outlined text-lg">error</span>
+                                    {error}
+                                </div>
+                            )}
                                 <div className="space-y-2">
                                     <label className="block text-sm font-medium text-gray-300" htmlFor="headline">{t('manifesto.headlineLabel')}</label>
                                     <input

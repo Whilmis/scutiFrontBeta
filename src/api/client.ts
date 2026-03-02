@@ -25,11 +25,20 @@ client.interceptors.request.use(
 
 // Response interceptor to handle 401 (Optional: Auto-logout)
 client.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        // console.log("API Response:", response.config.url, response.status);
+        return response;
+    },
     (error) => {
-        if (error.response && error.response.status === 401) {
-            // localStorage.removeItem('token');
-            // window.location.href = '/login'; // Or use a cleaner way to redirect
+        if (error.response) {
+            console.error(`API Error on ${error.config?.url}:`, error.response.status, error.response.data);
+            if (error.response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user_data');
+                window.location.href = '/#/login';
+            }
+        } else {
+            console.error("Network or Setup API Error:", error.message);
         }
         return Promise.reject(error);
     }

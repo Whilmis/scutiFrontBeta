@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AIService } from '../services/ai.service';
+import { ChatService } from '../services/chat.service';
 import { CourseService } from '../services/course.service';
 import { FeedService } from '../services/feed.service';
 import { CategoryService, Category } from '../services/skill.service';
@@ -42,13 +43,43 @@ const HomePage: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
 
   useEffect(() => {
-    AIService.getGreeting()
-      .then(res => setAiGreeting(res.reply))
-      .catch(err => {
+    const loadGreeting = async () => {
+      try {
+        // Only generate the greeting once per session to avoid annoying the user on every visit to /
+        const cachedGreeting = sessionStorage.getItem('scuti_ai_home_greeting');
+        if (cachedGreeting) {
+          setAiGreeting(cachedGreeting);
+          setLoadingGreeting(false);
+          return;
+        }
+
+        const res = await AIService.getGreeting();
+        setAiGreeting(res.reply);
+        sessionStorage.setItem('scuti_ai_home_greeting', res.reply);
+
+        // Save greeting as first message in AI conversation if it doesn't exist
+        try {
+          const convs = await ChatService.getConversations();
+          const aiConv = convs.find(c => c.users?.some(u => u.email === 'ai@scuti.com' || u.name === 'Scuti AI'));
+
+          if (aiConv && aiConv.messages && aiConv.messages.length === 0) {
+            // First message doesn't exist, save the greeting
+            await ChatService.sendMessage(aiConv.id, res.reply);
+          } else if (!aiConv) {
+            // No AI conversation yet, will be created on first message
+          }
+        } catch (err) {
+          console.error('Failed to save greeting to chat:', err);
+        }
+      } catch (err) {
         console.error('Failed to load AI greeting', err);
         setAiGreeting(t('ai.greetingFallback'));
-      })
-      .finally(() => setLoadingGreeting(false));
+      } finally {
+        setLoadingGreeting(false);
+      }
+    };
+
+    loadGreeting();
 
     CourseService.getCalendarEvents()
       .then(setEvents)

@@ -180,6 +180,8 @@ export interface ConversationUser {
   id: string;
   fullName: string;
   avatarUrl: string;
+  email?: string;
+  name?: string;
 }
 
 export interface Conversation {
@@ -200,6 +202,7 @@ export interface Message {
   sender?: ConversationUser;
   isRead: boolean;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface ActivityLog {
