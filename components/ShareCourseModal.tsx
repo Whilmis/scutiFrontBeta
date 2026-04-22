@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Course } from '../types';
 import { CourseService } from '../services/course.service';
+import { useTranslation } from 'react-i18next';
 
 interface ShareCourseModalProps {
     onClose: () => void;
@@ -8,6 +9,7 @@ interface ShareCourseModalProps {
 }
 
 const ShareCourseModal: React.FC<ShareCourseModalProps> = ({ onClose, onSelect }) => {
+    const { t } = useTranslation();
     const [courses, setCourses] = useState<Course[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -32,9 +34,9 @@ const ShareCourseModal: React.FC<ShareCourseModalProps> = ({ onClose, onSelect }
                     <div>
                         <h3 className="text-xl font-bold text-white font-display flex items-center gap-2">
                             <span className="material-symbols-outlined text-primary">school</span>
-                            Share a Course
+                            {t('shareCourseModal.title')}
                         </h3>
-                        <p className="text-gray-400 text-sm mt-1">Select one of your courses to share in the chat.</p>
+                        <p className="text-gray-400 text-sm mt-1">{t('shareCourseModal.subtitle')}</p>
                     </div>
                     <button
                         onClick={onClose}
@@ -49,12 +51,12 @@ const ShareCourseModal: React.FC<ShareCourseModalProps> = ({ onClose, onSelect }
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-10 opacity-50">
                             <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
-                            <p className="text-sm">Loading your courses...</p>
+                            <p className="text-sm">{t('shareCourseModal.loading')}</p>
                         </div>
                     ) : courses.length === 0 ? (
                         <div className="text-center py-10 text-gray-500">
                             <span className="material-symbols-outlined text-4xl mb-3 opacity-50">inventory_2</span>
-                            <p>You haven't created any courses yet.</p>
+                            <p>{t('shareCourseModal.noCourses')}</p>
                         </div>
                     ) : (
                         <div className="grid gap-3">

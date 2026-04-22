@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { userService } from '../services/user.service';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
+import logo from './assets/logo.png';
 
 const ManifestoPage: React.FC = () => {
     const { updateUser } = useAuth();
@@ -143,15 +144,11 @@ const ManifestoPage: React.FC = () => {
             <header className="relative z-50 w-full border-b border-white/5 bg-[#020617]/50 backdrop-blur-md sticky top-0 shrink-0">
                 <div className="max-w-[960px] mx-auto px-6 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="relative size-8">
-                            <div className="absolute inset-0 bg-primary/20 rounded-full blur-md"></div>
-                            <img
-                                alt="Scuti Logo"
-                                className="relative w-full h-full rounded-full border border-white/20 object-cover"
-                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4sfNa82wfYbF1Sa0EfQ_7UjOy8Wgc0KFmqEMB3kt_PZYKNdalkSnQk4SllRFS-UbWAziihAvHNckfJ5g4rIDugL8ekGHWbXcXg-S9oaLyagEzVxce4Xaakbto-LsKMscvDV1MNDSwrcPUCPKbByEEPTrHTQKbjBdyKOqJm6Uer00lXnLRCfjVllFnot-XSixoTIEVP5sFy5IHJjajw0_TivU6-MDXy4VmLLyFFddotUhfkscCQ5-76d_ZL3PJns99Mtu2DzpS3WPk"
-                            />
-                        </div>
-                        <h1 className="text-white text-xl font-bold tracking-tight">Scuti</h1>
+                        <img
+                            alt="Scuti Logo"
+                            src={logo}
+                            className="h-16 w-auto object-contain drop-shadow-[0_0_8px_rgba(6,239,208,0.5)]"
+                        />
                     </div>
                     <div className="flex items-center gap-2 text-sm text-gray-400 font-medium">
                         <span>{t('manifesto.step3')}</span>
@@ -198,11 +195,11 @@ const ManifestoPage: React.FC = () => {
 
                             <form className="flex flex-col gap-6" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
                                 {error && (
-                                <div role="alert" className="bg-red-500/10 border border-red-500/50 text-red-200 px-4 py-3 rounded-xl text-sm flex items-center gap-2 animate-pulse">
-                                    <span className="material-symbols-outlined text-lg">error</span>
-                                    {error}
-                                </div>
-                            )}
+                                    <div role="alert" className="bg-red-500/10 border border-red-500/50 text-red-200 px-4 py-3 rounded-xl text-sm flex items-center gap-2 animate-pulse">
+                                        <span className="material-symbols-outlined text-lg">error</span>
+                                        {error}
+                                    </div>
+                                )}
                                 <div className="space-y-2">
                                     <label className="block text-sm font-medium text-gray-300" htmlFor="headline">{t('manifesto.headlineLabel')}</label>
                                     <input

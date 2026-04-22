@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { PaymentMethod } from '../types';
 import { OrderService } from '../services/order.service';
+import { useTranslation } from 'react-i18next';
 
 interface PaymentModalProps {
     course: any;
@@ -10,6 +11,7 @@ interface PaymentModalProps {
 }
 
 const PaymentModal: React.FC<PaymentModalProps> = ({ course, userBalance, onClose, onSuccess }) => {
+    const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState<PaymentMethod>(PaymentMethod.COINS);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -43,26 +45,26 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ course, userBalance, onClos
                     <span className="material-icons">close</span>
                 </button>
 
-                <h2 className="text-2xl font-bold text-white mb-6">Enroll in {course.title}</h2>
+                <h2 className="text-2xl font-bold text-white mb-6">{t('paymentModal.title', { title: course.title })}</h2>
 
                 <div className="flex gap-4 mb-6 border-b border-white/10 pb-2">
                     <button
                         onClick={() => setActiveTab(PaymentMethod.COINS)}
                         className={`pb-2 text-sm font-bold uppercase tracking-wider ${activeTab === PaymentMethod.COINS ? 'text-primary border-b-2 border-primary' : 'text-gray-400 hover:text-white'}`}
                     >
-                        Coins
+                        {t('paymentModal.coins')}
                     </button>
                     <button
                         onClick={() => setActiveTab(PaymentMethod.TRANSFER)}
                         className={`pb-2 text-sm font-bold uppercase tracking-wider ${activeTab === PaymentMethod.TRANSFER ? 'text-primary border-b-2 border-primary' : 'text-gray-400 hover:text-white'}`}
                     >
-                        Transfer
+                        {t('paymentModal.transfer')}
                     </button>
                     <button
                         onClick={() => setActiveTab(PaymentMethod.STRIPE)}
                         className={`pb-2 text-sm font-bold uppercase tracking-wider ${activeTab === PaymentMethod.STRIPE ? 'text-primary border-b-2 border-primary' : 'text-gray-400 hover:text-white'}`}
                     >
-                        Card
+                        {t('paymentModal.card')}
                     </button>
                 </div>
 
@@ -70,20 +72,20 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ course, userBalance, onClos
                     {activeTab === PaymentMethod.COINS && (
                         <div className="space-y-4">
                             <div className="flex justify-between items-center bg-white/5 p-4 rounded-xl border border-white/10">
-                                <span className="text-gray-400">Your Balance</span>
+                                <span className="text-gray-400">{t('paymentModal.yourBalance')}</span>
                                 <span className="text-xl font-bold text-white flex items-center gap-1">
                                     🪙 {userBalance.toLocaleString()}
                                 </span>
                             </div>
                             <div className="flex justify-between items-center bg-white/5 p-4 rounded-xl border border-white/10">
-                                <span className="text-gray-400">Course Price</span>
+                                <span className="text-gray-400">{t('paymentModal.coursePrice')}</span>
                                 <span className="text-xl font-bold text-primary flex items-center gap-1">
                                     🪙 {course.price.toLocaleString()}
                                 </span>
                             </div>
                             {isInsufficientCoins && (
                                 <div className="text-red-400 text-xs bg-red-400/10 p-3 rounded-lg border border-red-400/20">
-                                    Insufficient balance. Please top up your wallet.
+                                    {t('paymentModal.insufficientBalance')}
                                 </div>
                             )}
                         </div>
@@ -92,13 +94,13 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ course, userBalance, onClos
                     {activeTab === PaymentMethod.TRANSFER && (
                         <div className="space-y-4">
                             <div className="bg-white/5 p-4 rounded-xl border border-white/10 text-xs text-gray-300">
-                                <p className="mb-2 font-bold text-white">Bank Details:</p>
-                                <p>Bank: Scuti Bank</p>
-                                <p>Account: 1234-5678-9012-3456</p>
-                                <p>Ref: {course.id.slice(0, 8)}</p>
+                                <p className="mb-2 font-bold text-white">{t('paymentModal.bankDetailsTitle')}</p>
+                                <p>{t('paymentModal.bankName')}</p>
+                                <p>{t('paymentModal.account')}</p>
+                                <p>{t('paymentModal.ref', { ref: course.id.slice(0, 8) })}</p>
                             </div>
                             <div>
-                                <label className="text-xs text-gray-400 block mb-2">Proof of Payment (Image)</label>
+                                <label className="text-xs text-gray-400 block mb-2">{t('paymentModal.proofLabel')}</label>
                                 {!proofFile ? (
                                     <div className="relative group">
                                         <input
@@ -113,7 +115,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ course, userBalance, onClos
                                         />
                                         <div className="w-full bg-white/5 border border-dashed border-white/20 rounded-xl py-6 px-4 flex flex-col items-center justify-center text-gray-400 group-hover:border-primary/50 group-hover:bg-white/10 transition-all">
                                             <span className="material-icons text-2xl mb-1">cloud_upload</span>
-                                            <span className="text-xs font-bold">Click to upload image</span>
+                                            <span className="text-xs font-bold">{t('paymentModal.tapToUpload')}</span>
                                         </div>
                                     </div>
                                 ) : (
@@ -131,7 +133,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ course, userBalance, onClos
                                         </button>
                                     </div>
                                 )}
-                                <p className="text-[10px] text-gray-500 mt-1">Upload a screenshot or photo of your transfer receipt.</p>
+                                <p className="text-[10px] text-gray-500 mt-1">{t('paymentModal.uploadHint')}</p>
                             </div>
                         </div>
                     )}
@@ -139,7 +141,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ course, userBalance, onClos
                     {activeTab === PaymentMethod.STRIPE && (
                         <div className="flex flex-col items-center justify-center h-full py-8 text-center">
                             <span className="material-icons text-4xl text-gray-600 mb-2">credit_card</span>
-                            <p className="text-gray-400 text-sm">Secure credit card payment integration coming soon.</p>
+                            <p className="text-gray-400 text-sm">{t('paymentModal.stripeDemo')}</p>
                         </div>
                     )}
                 </div>
@@ -154,7 +156,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ course, userBalance, onClos
                         : 'bg-primary text-[#080E21] hover:brightness-110 shadow-lg shadow-primary/20'
                         }`}
                 >
-                    {loading ? 'Processing...' : `Confirm ${activeTab === PaymentMethod.COINS ? 'Payment' : 'Order'}`}
+                    {loading ? t('paymentModal.processing') : (activeTab === PaymentMethod.COINS ? t('paymentModal.confirmPayment') : t('paymentModal.confirmOrder'))}
                 </button>
             </div>
         </div>

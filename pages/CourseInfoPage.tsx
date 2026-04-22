@@ -61,6 +61,36 @@ const CourseInfoPage: React.FC = () => {
         loadCategories();
     }, []);
 
+    // Fetch Course Draft on Mount if courseId exists
+    React.useEffect(() => {
+        const loadDraft = async () => {
+            if (courseId) {
+                try {
+                    const draft = await CourseService.getCourse(courseId);
+                    if (draft) {
+                        setTitle(draft.title || '');
+                        if (draft.category?.id) setSelectedCategoryId(draft.category.id);
+                        if (draft.skill?.id) setSelectedSkillId(draft.skill.id);
+                        setLevel(draft.level || 'PROFESSIONAL');
+                        setCourseType(draft.type || CourseFormat.HYBRID);
+                        setDescription(draft.description || '');
+
+                        if (draft.learningOutcomes && Array.isArray(draft.learningOutcomes)) {
+                            setLearningOutcomes(draft.learningOutcomes.join('\n'));
+                        }
+
+                        if (draft.coverImage) {
+                            setCoverPreview(draft.coverImage);
+                        }
+                    }
+                } catch (error) {
+                    console.error("Failed to load draft", error);
+                }
+            }
+        };
+        loadDraft();
+    }, [courseId]);
+
     const handleNext = async () => {
         if (!title || title.length < 5) {
             alert(t('courseInfo.titleMinLength'));

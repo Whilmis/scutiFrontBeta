@@ -1,8 +1,10 @@
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const CoursesPage: React.FC = () => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'taking' | 'teaching'>('taking');
   const navigate = useNavigate();
 
@@ -10,8 +12,8 @@ const CoursesPage: React.FC = () => {
     <div className="p-4 md:p-8 lg:p-10 animate-fade-in-up">
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-white tracking-tight font-display">My Courses</h1>
-          <p className="text-gray-400 mt-1 font-light">Manage your professional learning and teaching tracks</p>
+          <h1 className="text-3xl font-bold text-white tracking-tight font-display">{t('coursesPage.title')}</h1>
+          <p className="text-gray-400 mt-1 font-light">{t('coursesPage.subtitle')}</p>
         </div>
         <div className="glass-panel p-1 rounded-xl flex gap-1">
           <button
@@ -19,14 +21,14 @@ const CoursesPage: React.FC = () => {
             className={`px-5 py-2 rounded-lg font-bold text-sm transition-all ${activeTab === 'taking' ? 'bg-primary text-scuti-dark' : 'text-gray-400 hover:text-white'
               }`}
           >
-            Taking
+            {t('coursesPage.tabTaking')}
           </button>
           <button
             onClick={() => setActiveTab('teaching')}
             className={`px-5 py-2 rounded-lg font-bold text-sm transition-all ${activeTab === 'teaching' ? 'bg-primary text-scuti-dark' : 'text-gray-400 hover:text-white'
               }`}
           >
-            Teaching
+            {t('coursesPage.tabTeaching')}
           </button>
         </div>
       </header>
@@ -47,7 +49,7 @@ const CoursesPage: React.FC = () => {
             </h3>
             <div className="mt-auto">
               <div className="flex justify-between items-center text-xs mb-2">
-                <span className="text-gray-500">Progress</span>
+                <span className="text-gray-500">{t('coursesPage.progress')}</span>
                 <span className="text-primary font-bold">{40 + i * 15}%</span>
               </div>
               <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -57,7 +59,7 @@ const CoursesPage: React.FC = () => {
                 onClick={() => navigate(`/course-dashboard/${i}`)}
                 className="w-full mt-6 py-3 rounded-xl bg-white/5 border border-white/10 text-white hover:bg-primary hover:text-scuti-dark font-bold transition-all"
               >
-                Resume Learning
+                {t('coursesPage.resumeLearning')}
               </button>
             </div>
           </div>
@@ -68,8 +70,8 @@ const CoursesPage: React.FC = () => {
           <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-scuti-dark transition-all">
             <span className="material-symbols-outlined text-3xl">add</span>
           </div>
-          <h3 className="text-lg font-bold mb-1">Create New Course</h3>
-          <p className="text-sm text-gray-500 max-w-[180px]">Design your curriculum and start teaching.</p>
+          <h3 className="text-lg font-bold mb-1">{t('coursesPage.createNewCourse')}</h3>
+          <p className="text-sm text-gray-500 max-w-[180px]">{t('coursesPage.designCurriculum')}</p>
         </div>
       </div>
     </div>

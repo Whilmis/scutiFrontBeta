@@ -225,7 +225,7 @@ const CourseCurriculumPage: React.FC = () => {
                 </div>
 
                 <div className="flex justify-between items-center mt-8">
-                    <button className="text-gray-400 hover:text-white flex items-center gap-2 font-medium" onClick={() => navigate('/create-course/info')}>
+                    <button className="text-gray-400 hover:text-white flex items-center gap-2 font-medium" onClick={() => navigate(`/create-course/info?courseId=${courseId}`)}>
                         <span className="material-symbols-outlined">arrow_back</span> {t('courseCurriculum.previous')}
                     </button>
                     <button

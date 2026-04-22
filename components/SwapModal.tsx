@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Course } from '../types';
 import { CourseService } from '../services/course.service';
 import { SwapService } from '../services/swap.service';
+import { useTranslation } from 'react-i18next';
 
 interface SwapModalProps {
     receiverId: string;
@@ -12,6 +13,7 @@ interface SwapModalProps {
 }
 
 const SwapModal: React.FC<SwapModalProps> = ({ receiverId, requestedCourseId, requestedCourseTitle, onClose, onSuccess }) => {
+    const { t } = useTranslation();
     const [myCourses, setMyCourses] = useState<Course[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedCourseId, setSelectedCourseId] = useState('');
@@ -27,7 +29,7 @@ const SwapModal: React.FC<SwapModalProps> = ({ receiverId, requestedCourseId, re
                 // Exclude the requested course if somehow the user is the owner (shouldn't happen, but just in case)
                 setMyCourses(data.filter((c) => c.id !== requestedCourseId));
             } catch (err) {
-                setError('Failed to load your courses. Make sure you have created at least one course.');
+                setError(t('swapModal.errorLoad'));
             } finally {
                 setLoading(false);
             }
@@ -38,7 +40,7 @@ const SwapModal: React.FC<SwapModalProps> = ({ receiverId, requestedCourseId, re
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!selectedCourseId) {
-            setError('Please select a course to offer.');
+            setError(t('swapModal.errorSelect'));
             return;
         }
 
@@ -56,7 +58,7 @@ const SwapModal: React.FC<SwapModalProps> = ({ receiverId, requestedCourseId, re
         } catch (err: any) {
             console.error('Swap error:', err);
             // Backend should throw 400 for duplicates or ownership issues
-            setError(err.response?.data?.error || 'Failed to send swap request. You might have already sent one.');
+            setError(err.response?.data?.error || t('swapModal.errorDuplicate'));
         } finally {
             setSubmitting(false);
         }
@@ -68,7 +70,7 @@ const SwapModal: React.FC<SwapModalProps> = ({ receiverId, requestedCourseId, re
                 <div className="p-6 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
                     <h2 className="text-xl font-black text-white flex items-center gap-3 tracking-tighter font-display">
                         <span className="material-symbols-outlined text-primary">swap_horiz</span>
-                        Propose Swap
+                        {t('swapModal.title')}
                     </h2>
                     <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors">
                         <span className="material-symbols-outlined">close</span>
@@ -77,13 +79,13 @@ const SwapModal: React.FC<SwapModalProps> = ({ receiverId, requestedCourseId, re
 
                 <div className="p-6 flex-1 overflow-y-auto">
                     <p className="text-gray-400 text-sm mb-6">
-                        You are requesting to swap for <strong className="text-white">"{requestedCourseTitle}"</strong>. Select one of your own courses to offer in exchange.
+                        {t('swapModal.subtitle1')} <strong className="text-white">"{requestedCourseTitle}"</strong>. {t('swapModal.subtitle2')}
                     </p>
 
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-10">
                             <div className="size-8 border-2 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
-                            <p className="text-xs text-gray-500 uppercase tracking-widest font-bold">Loading your courses...</p>
+                            <p className="text-xs text-gray-500 uppercase tracking-widest font-bold">{t('swapModal.loading')}</p>
                         </div>
                     ) : error && myCourses.length === 0 ? (
                         <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 text-center">
@@ -93,12 +95,12 @@ const SwapModal: React.FC<SwapModalProps> = ({ receiverId, requestedCourseId, re
                     ) : myCourses.length === 0 ? (
                         <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-6 text-center">
                             <span className="material-symbols-outlined text-yellow-500 text-4xl mb-3">school</span>
-                            <p className="text-yellow-500 text-sm font-medium">You need to create a course first to offer a swap.</p>
+                            <p className="text-yellow-500 text-sm font-medium">{t('swapModal.needCreate')}</p>
                         </div>
                     ) : (
                         <form id="swap-form" onSubmit={handleSubmit} className="space-y-6">
                             <div className="space-y-3">
-                                <label className="text-xs font-black text-gray-500 uppercase tracking-[0.2em]">Select Course to Offer</label>
+                                <label className="text-xs font-black text-gray-500 uppercase tracking-[0.2em]">{t('swapModal.selectCourse')}</label>
                                 <div className="grid grid-cols-1 gap-3">
                                     {myCourses.map(course => (
                                         <label
@@ -128,11 +130,11 @@ const SwapModal: React.FC<SwapModalProps> = ({ receiverId, requestedCourseId, re
                             </div>
 
                             <div className="space-y-3">
-                                <label className="text-xs font-black text-gray-500 uppercase tracking-[0.2em]">Message (Optional)</label>
+                                <label className="text-xs font-black text-gray-500 uppercase tracking-[0.2em]">{t('swapModal.messageLabel')}</label>
                                 <textarea
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
-                                    placeholder="Hi! I'd love to exchange my course for yours..."
+                                    placeholder={t('swapModal.messagePlaceholder')}
                                     className="w-full bg-white/5 border border-white/10 rounded-xl max-h-32 min-h-24 p-4 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-primary/50 transition-colors"
                                 ></textarea>
                             </div>
@@ -152,7 +154,7 @@ const SwapModal: React.FC<SwapModalProps> = ({ receiverId, requestedCourseId, re
                         onClick={onClose}
                         className="px-6 py-3 rounded-xl font-bold text-sm text-gray-400 hover:text-white hover:bg-white/5 transition-all"
                     >
-                        Cancel
+                        {t('swapModal.cancel')}
                     </button>
                     <button
                         form="swap-form"
@@ -163,9 +165,9 @@ const SwapModal: React.FC<SwapModalProps> = ({ receiverId, requestedCourseId, re
                         {submitting ? (
                             <>
                                 <div className="size-4 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
-                                Sending...
+                                {t('swapModal.sending')}
                             </>
-                        ) : 'Send Request'}
+                        ) : t('swapModal.sendRequest')}
                     </button>
                 </div>
             </div>

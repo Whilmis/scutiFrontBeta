@@ -3,8 +3,10 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CourseService } from '../services/course.service';
 import LocationPicker from '../components/LocationPicker';
+import { useTranslation } from 'react-i18next';
 
 const LessonEditorPage: React.FC = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const courseId = searchParams.get('courseId');
@@ -152,8 +154,8 @@ const LessonEditorPage: React.FC = () => {
         }
     };
 
-    if (!sectionId) return <div className="p-10 text-white">Section ID missing.</div>;
-    if (loadingLesson) return <div className="p-20 text-center text-primary font-bold animate-pulse">Loading Lesson...</div>;
+    if (!sectionId) return <div className="p-10 text-white">{t('lessonEditorPage.missingId')}</div>;
+    if (loadingLesson) return <div className="p-20 text-center text-primary font-bold animate-pulse">{t('lessonEditorPage.loadingLesson')}</div>;
 
     return (
         <div className="flex flex-col relative overflow-y-auto no-scrollbar pb-20">
@@ -162,23 +164,23 @@ const LessonEditorPage: React.FC = () => {
                     <div className="p-8 border-b border-white/5 flex flex-col md:flex-row justify-between items-start md:items-center bg-primary/5 gap-4">
                         <div className="space-y-2 w-full md:w-auto">
                             <div className="flex flex-col gap-3">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Lesson Title</label>
+                                <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">{t('lessonEditorPage.lessonTitle')}</label>
                                 <input
                                     className="bg-transparent border-b border-white/10 text-2xl font-bold font-display text-white focus:outline-none focus:border-primary transition-colors w-full md:min-w-[400px]"
-                                    placeholder="Enter Lesson Title"
+                                    placeholder={t('lessonEditorPage.titlePlaceholder')}
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
                                 />
                             </div>
                         </div>
                         <div className="flex gap-3">
-                            <button onClick={() => navigate(-1)} className="px-5 py-2.5 rounded-xl border border-white/10 hover:bg-white/5 text-gray-300 font-medium">Cancel</button>
+                            <button onClick={() => navigate(-1)} className="px-5 py-2.5 rounded-xl border border-white/10 hover:bg-white/5 text-gray-300 font-medium">{t('lessonEditorPage.cancel')}</button>
                             <button
                                 onClick={handleSave}
                                 disabled={uploading}
                                 className={`px-8 py-2.5 rounded-xl bg-primary text-slate-900 font-bold flex items-center gap-2 shadow-[0_0_20px_rgba(19,236,200,0.3)] hover:scale-[1.02] transition-transform ${uploading ? 'opacity-70 cursor-wait' : ''}`}
                             >
-                                <span className="material-symbols-outlined">save</span> {uploading ? 'Saving...' : 'Save Lesson'}
+                                <span className="material-symbols-outlined">save</span> {uploading ? t('lessonEditorPage.saving') : t('lessonEditorPage.saveLesson')}
                             </button>
                         </div>
                     </div>
@@ -186,13 +188,13 @@ const LessonEditorPage: React.FC = () => {
                     <div className="p-8 space-y-10">
                         {/* Type Selection */}
                         <div className="space-y-4">
-                            <label className="text-gray-400 text-xs font-bold uppercase tracking-widest">Lesson Type</label>
+                            <label className="text-gray-400 text-xs font-bold uppercase tracking-widest">{t('lessonEditorPage.lessonType')}</label>
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-1 bg-white/5 rounded-2xl border border-white/10">
                                 {[
-                                    { id: 'VIDEO', icon: 'movie', label: 'Video' },
-                                    { id: 'LIVE', icon: 'videocam', label: 'Live Stream' },
-                                    { id: 'WORKSHOP', icon: 'groups', label: 'In Person' },
-                                    { id: 'TEXT', icon: 'article', label: 'Article/Text' },
+                                    { id: 'VIDEO', icon: 'movie', label: t('lessonEditorPage.typeVideo') },
+                                    { id: 'LIVE', icon: 'videocam', label: t('lessonEditorPage.typeLive') },
+                                    { id: 'WORKSHOP', icon: 'groups', label: t('lessonEditorPage.typeInPerson') },
+                                    { id: 'TEXT', icon: 'article', label: t('lessonEditorPage.typeArticle') },
                                 ].map((type) => (
                                     <button
                                         key={type.id}
@@ -212,7 +214,7 @@ const LessonEditorPage: React.FC = () => {
                                 {lessonType === 'VIDEO' && (
                                     <div className="space-y-4 animate-fade-in-up">
                                         <h3 className="font-semibold flex items-center gap-2 text-white">
-                                            <span className="material-symbols-outlined text-primary">movie</span> Lesson Video
+                                            <span className="material-symbols-outlined text-primary">movie</span> {t('lessonEditorPage.lessonVideoHeading')}
                                         </h3>
                                         <div className="border-2 border-dashed border-white/10 rounded-2xl p-12 flex flex-col items-center justify-center gap-4 bg-white/5 text-center group hover:border-primary/30 transition-all cursor-pointer relative">
                                             <input
@@ -229,17 +231,17 @@ const LessonEditorPage: React.FC = () => {
                                             <div className="text-center">
                                                 <p className="font-medium text-gray-300">
                                                     {videoFile
-                                                        ? `Selected: ${videoFile.name}`
+                                                        ? t('lessonEditorPage.selectedVideo', { name: videoFile.name })
                                                         : existingVideoUrl
-                                                            ? 'Current Video Uploaded'
-                                                            : 'Drag & drop video (MP4/MOV)'}
+                                                            ? t('lessonEditorPage.currentVideo')
+                                                            : t('lessonEditorPage.dragDropVideo')}
                                                 </p>
                                                 {existingVideoUrl && !videoFile && (
-                                                    <p className="text-xs text-primary mt-1">Upload new to replace</p>
+                                                    <p className="text-xs text-primary mt-1">{t('lessonEditorPage.uploadReplace')}</p>
                                                 )}
                                             </div>
                                             <span className="px-4 py-2 bg-white/10 rounded-lg text-primary text-xs font-bold uppercase border border-white/10 hover:bg-primary/20 pointer-events-none">
-                                                {videoFile || existingVideoUrl ? 'Change Video' : 'Browse Files'}
+                                                {videoFile || existingVideoUrl ? t('lessonEditorPage.changeVideo') : t('lessonEditorPage.browseFiles')}
                                             </span>
                                         </div>
                                     </div>
@@ -248,33 +250,33 @@ const LessonEditorPage: React.FC = () => {
                                 {(lessonType === 'LIVE' || lessonType === 'WORKSHOP') && (
                                     <div className="space-y-6 animate-fade-in-up">
                                         <h3 className="font-semibold flex items-center gap-2 text-white">
-                                            <span className="material-symbols-outlined text-primary">event</span> Schedule & Location
+                                            <span className="material-symbols-outlined text-primary">event</span> {t('lessonEditorPage.scheduleLocation')}
                                         </h3>
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-2">
-                                                <label className="text-gray-400 text-xs font-bold uppercase">Date</label>
+                                                <label className="text-gray-400 text-xs font-bold uppercase">{t('lessonEditorPage.date')}</label>
                                                 <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" />
                                             </div>
                                             <div className="space-y-2">
-                                                <label className="text-gray-400 text-xs font-bold uppercase">Start Time</label>
+                                                <label className="text-gray-400 text-xs font-bold uppercase">{t('lessonEditorPage.startTime')}</label>
                                                 <input type="time" value={startTime} onChange={e => setStartTime(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" />
                                             </div>
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-gray-400 text-xs font-bold uppercase">Duration (Minutes)</label>
-                                            <input type="number" placeholder="e.g. 60" value={duration} onChange={e => setDuration(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" />
+                                            <label className="text-gray-400 text-xs font-bold uppercase">{t('lessonEditorPage.duration')}</label>
+                                            <input type="number" placeholder={t('lessonEditorPage.durationExample')} value={duration} onChange={e => setDuration(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" />
                                         </div>
 
                                         {lessonType === 'LIVE' && (
                                             <div className="space-y-2">
-                                                <label className="text-gray-400 text-xs font-bold uppercase">Meeting URL</label>
-                                                <input placeholder="e.g. https://meet.google.com/..." value={meetingUrl} onChange={e => setMeetingUrl(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" />
+                                                <label className="text-gray-400 text-xs font-bold uppercase">{t('lessonEditorPage.meetingUrl')}</label>
+                                                <input placeholder={t('lessonEditorPage.meetingUrlExample')} value={meetingUrl} onChange={e => setMeetingUrl(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" />
                                             </div>
                                         )}
 
                                         {lessonType === 'WORKSHOP' && (
                                             <div className="space-y-2">
-                                                <label className="text-gray-400 text-xs font-bold uppercase">Location Address</label>
+                                                <label className="text-gray-400 text-xs font-bold uppercase">{t('lessonEditorPage.locationAddress')}</label>
                                                 <LocationPicker
                                                     value={address}
                                                     onChange={(addr, lat, lng) => {
@@ -289,13 +291,13 @@ const LessonEditorPage: React.FC = () => {
                                 )}
 
                                 <div className="space-y-2">
-                                    <label className="text-gray-400 text-xs font-bold uppercase">Summary / Description</label>
+                                    <label className="text-gray-400 text-xs font-bold uppercase">{t('lessonEditorPage.summaryLabel')}</label>
                                     <textarea
                                         rows={4}
                                         value={summary}
                                         onChange={e => setSummary(e.target.value)}
                                         className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none resize-none"
-                                        placeholder="Brief details about what will be covered..."
+                                        placeholder={t('lessonEditorPage.summaryPlaceholder')}
                                     ></textarea>
                                 </div>
                             </div>
@@ -303,7 +305,7 @@ const LessonEditorPage: React.FC = () => {
                             {/* Right Column: Resources (Always visible) */}
                             <div className="space-y-4">
                                 <h3 className="font-semibold flex items-center gap-2 text-white">
-                                    <span className="material-symbols-outlined text-primary">folder_open</span> Resources
+                                    <span className="material-symbols-outlined text-primary">folder_open</span> {t('lessonEditorPage.resources')}
                                 </h3>
                                 <div className="glass-panel rounded-2xl p-6 space-y-3 min-h-[220px] bg-black/20">
                                     {materialFile && (
@@ -313,7 +315,7 @@ const LessonEditorPage: React.FC = () => {
                                             </div>
                                             <div className="flex-1">
                                                 <p className="text-sm font-medium">{materialFile.name}</p>
-                                                <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Ready to upload</p>
+                                                <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">{t('lessonEditorPage.readyUpload')}</p>
                                             </div>
                                             <button onClick={() => setMaterialFile(null)} className="material-symbols-outlined text-gray-500 cursor-pointer hover:text-red-400 p-1.5 rounded-lg hover:bg-red-500/10 transition-all">delete</button>
                                         </div>
@@ -325,7 +327,7 @@ const LessonEditorPage: React.FC = () => {
                                             onChange={(e) => handleFileChange(e, 'material')}
                                         />
                                         <button className="w-full py-4 border border-dashed border-white/10 rounded-xl text-xs text-gray-500 font-bold uppercase tracking-widest hover:text-white hover:border-white/30 transition-all flex items-center justify-center gap-2">
-                                            <span className="material-symbols-outlined">add_circle</span> Add Material
+                                            <span className="material-symbols-outlined">add_circle</span> {t('lessonEditorPage.addMaterial')}
                                         </button>
                                     </div>
                                 </div>

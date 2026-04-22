@@ -1,0 +1,433 @@
+[
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\CalendarPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Course"
+    ],
+    "hardcodedTexts": [
+      "add",
+      "chevron_left",
+      "chevron_right",
+      ") : upcomingEvents.length === 0 ? (",
+      "event_busy"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\ClassroomPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [],
+    "hardcodedTexts": [
+      "download",
+      "chevron_right",
+      "location_on",
+      "content_copy",
+      "map"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\CommunityPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Post Info"
+    ],
+    "hardcodedTexts": [
+      "add_circle",
+      ") : posts.length === 0 ? (",
+      "more_horiz",
+      "swap_horiz",
+      "arrow_forward"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\CourseCurriculumPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [],
+    "hardcodedTexts": [
+      "check",
+      "add",
+      "drag_indicator",
+      "add",
+      "delete"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\CourseDashboardPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [],
+    "hardcodedTexts": [
+      "chevron_right",
+      "insights",
+      "event",
+      "check_circle",
+      "workspace_premium"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\CourseDetailsPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Course Preview",
+      "Instructor"
+    ],
+    "hardcodedTexts": [
+      "check_circle",
+      "close",
+      "play_arrow",
+      ") : enrollmentStatus === OrderStatus.PENDING ? (",
+      "swap_horiz"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\CourseInfoPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Cover Preview"
+    ],
+    "hardcodedTexts": [
+      "auto_awesome",
+      "image",
+      "upload",
+      "arrow_forward"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\CourseLogisticsPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "49.99"
+    ],
+    "hardcodedTexts": [
+      "check",
+      "check",
+      "payments",
+      "swap_horiz",
+      "payments"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\CourseManagePage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "cover",
+      "Payment Proof"
+    ],
+    "hardcodedTexts": [
+      "arrow_back",
+      "receipt_long",
+      ") : orders.length === 0 ? (",
+      "visibility",
+      "swap_horiz"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\CourseReviewPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [],
+    "hardcodedTexts": [
+      "image",
+      "layers",
+      "payments",
+      "check_circle",
+      "arrow_back"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\CoursesPage.tsx",
+    "hasUseTranslation": false,
+    "hardcodedAttrs": [
+      "Course Thumbnail"
+    ],
+    "hardcodedTexts": [
+      "My Courses",
+      "Manage your professional learning and teaching tracks",
+      "Taking",
+      "Teaching",
+      "PRO"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\CreatePostPage.tsx",
+    "hasUseTranslation": false,
+    "hardcodedAttrs": [
+      "e.g., Looking for Graphic Design mentorship in exchange for Python Coding lessons!",
+      "Tell the community what",
+      "Preview"
+    ],
+    "hardcodedTexts": [
+      "Community",
+      "chevron_right",
+      "Create Post",
+      "Create New Post",
+      "What kind of post?"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\DiscoveryPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Clear search",
+      "Click for auto, Right-click for manual",
+      "Clear search"
+    ],
+    "hardcodedTexts": [
+      "school",
+      "star",
+      "payments",
+      "location_on",
+      "search"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\ExpertisePage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Scuti Logo"
+    ],
+    "hardcodedTexts": [
+      "school",
+      "menu_book",
+      "delete",
+      "info",
+      "search"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\HomePage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Trending Post",
+      "Author"
+    ],
+    "hardcodedTexts": [
+      "auto_awesome",
+      "calendar_today",
+      "schedule",
+      "forum",
+      "visibility"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\LessonEditorPage.tsx",
+    "hasUseTranslation": false,
+    "hardcodedAttrs": [
+      "Enter Lesson Title",
+      "e.g. 60",
+      "e.g. https://meet.google.com/...",
+      "Brief details about what will be covered..."
+    ],
+    "hardcodedTexts": [
+      "Section ID missing.",
+      "Loading Lesson...",
+      "Lesson Title",
+      "Cancel",
+      "save"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\LoginPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Scuti Logo"
+    ],
+    "hardcodedTexts": [
+      "mail",
+      "lock",
+      "arrow_forward"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\ManifestoPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Scuti Logo",
+      "Profile Avatar"
+    ],
+    "hardcodedTexts": [
+      "add_a_photo",
+      "edit",
+      "error",
+      "link",
+      "arrow_forward"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\MessagesPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "User",
+      "User",
+      "User",
+      "Attachment",
+      "User"
+    ],
+    "hardcodedTexts": [
+      "edit_square",
+      "search",
+      "inbox",
+      "auto_awesome",
+      "0 && !isSelected && ("
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\MyCoursesPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Course Thumbnail"
+    ],
+    "hardcodedTexts": [
+      "school",
+      "PRO",
+      "edit",
+      "add"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\ProfilePage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Message"
+    ],
+    "hardcodedTexts": [
+      "logout",
+      "chat",
+      "share",
+      "chevron_right",
+      "help"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\SignUpPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Scuti Logo"
+    ],
+    "hardcodedTexts": [
+      "person",
+      "mail",
+      "arrow_forward"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\pages\\SwapsPage.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Course A",
+      "Course B"
+    ],
+    "hardcodedTexts": [
+      "check_circle",
+      "close",
+      "swap_horiz",
+      ") : error ? (",
+      ") : swaps.length === 0 ? ("
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\components\\CreateModal.tsx",
+    "hasUseTranslation": false,
+    "hardcodedAttrs": [],
+    "hardcodedTexts": [
+      "Create New",
+      "Select the type of content you would like to add to the community.",
+      "school",
+      "Create Course",
+      "Build a structured learning program with modules."
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\components\\ErrorBoundary.tsx",
+    "hasUseTranslation": false,
+    "hardcodedAttrs": [],
+    "hardcodedTexts": [
+      "Something went wrong",
+      "An unknown error occurred in this component.",
+      "Reload Page"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\components\\LanguageSwitcher.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [],
+    "hardcodedTexts": [
+      "EN",
+      "ES"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\components\\LocationPicker.tsx",
+    "hasUseTranslation": false,
+    "hardcodedAttrs": [
+      "Search for an address (e.g. Times Square, NY)"
+    ],
+    "hardcodedTexts": [
+      "search",
+      "refresh",
+      "location_on",
+      "OpenStreetMap",
+      "Search a location to see it on the map"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\components\\PaymentModal.tsx",
+    "hasUseTranslation": false,
+    "hardcodedAttrs": [
+      "Remove file"
+    ],
+    "hardcodedTexts": [
+      "close",
+      "Coins",
+      "Transfer",
+      "Card",
+      "Your Balance"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\components\\ScheduleLessonModal.tsx",
+    "hasUseTranslation": false,
+    "hardcodedAttrs": [],
+    "hardcodedTexts": [
+      "event_note",
+      "Schedule Lesson",
+      "Select a lesson from curriculum to create a session.",
+      "close",
+      "1. Select Course"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\components\\ShareCourseModal.tsx",
+    "hasUseTranslation": false,
+    "hardcodedAttrs": [],
+    "hardcodedTexts": [
+      "school",
+      "Share a Course",
+      "Select one of your courses to share in the chat.",
+      "close",
+      "Loading your courses..."
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\components\\Sidebar.tsx",
+    "hasUseTranslation": true,
+    "hardcodedAttrs": [
+      "Scuti Logo"
+    ],
+    "hardcodedTexts": [
+      "add"
+    ]
+  },
+  {
+    "file": "C:\\Users\\whilmis\\Desktop\\scutiwebV1\\scuti-skills-exchange\\components\\SwapModal.tsx",
+    "hasUseTranslation": false,
+    "hardcodedAttrs": [
+      "Hi! I"
+    ],
+    "hardcodedTexts": [
+      "swap_horiz",
+      "Propose Swap",
+      "close",
+      "You are requesting to swap for",
+      ". Select one of your own courses to offer in exchange."
+    ]
+  }
+]

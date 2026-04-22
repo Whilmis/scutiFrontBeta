@@ -41,9 +41,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             try {
                 // If we have stored user data, use it. Otherwise decode token as fallback.
                 if (storedUser) {
-                    setUser(JSON.parse(storedUser));
+                    const parsed = JSON.parse(storedUser);
+                    if (!parsed || !parsed.id) throw new Error("Invalid stored user data");
+                    setUser(parsed);
                 } else {
                     const decoded = jwtDecode<User>(token);
+                    if (!decoded || !decoded.id) throw new Error("Invalid decoded token");
                     setUser(decoded);
                 }
                 setIsAuthenticated(true);
@@ -74,14 +77,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 }
             }
 
-            if (userData) {
+            if (userData && userData.id) {
                 setUser(userData);
                 localStorage.setItem('user_data', JSON.stringify(userData));
+                setIsAuthenticated(true);
+            } else {
+                console.error("Login failed: valid user ID not found in response", data);
+                localStorage.removeItem('token');
+                localStorage.removeItem('user_data');
+                setUser(null);
+                setIsAuthenticated(false);
             }
-
-            setIsAuthenticated(true);
         } else {
             console.error("Login failed: No token found in response", data);
+            localStorage.removeItem('token');
+            localStorage.removeItem('user_data');
         }
     };
 

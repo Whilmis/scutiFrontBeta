@@ -116,7 +116,20 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ onLogout }) => {
   }
 
   if (!profile) {
-    return <div className="text-center text-white py-20">{t('profile.userNotFound')}</div>;
+    return (
+      <div className="flex flex-col items-center justify-center py-20 gap-6">
+        <div className="text-center text-white">{t('profile.userNotFound')}</div>
+        {isMe && (
+          <button
+            onClick={onLogout}
+            className="px-6 py-2 bg-rose-500/10 text-rose-500 rounded-xl hover:bg-rose-500/20 transition-all font-bold border border-rose-500/30 flex items-center gap-2"
+          >
+            <span className="material-symbols-outlined">logout</span>
+            {t('profile.logout') || 'Logout'}
+          </button>
+        )}
+      </div>
+    );
   }
 
   const rawSkills = (profile as any).skills || (profile as any).userSkills || [];

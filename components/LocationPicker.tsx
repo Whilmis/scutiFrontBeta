@@ -6,6 +6,7 @@ import L from 'leaflet';
 // Fix for default marker icon in React-Leaflet
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
+import { useTranslation } from 'react-i18next';
 
 let DefaultIcon = L.icon({
     iconUrl: icon,
@@ -36,6 +37,7 @@ const ChangeView: React.FC<{ center: [number, number] }> = ({ center }) => {
 }
 
 const LocationPicker: React.FC<LocationPickerProps> = ({ value, onChange }) => {
+    const { t } = useTranslation();
     const [query, setQuery] = useState(value);
     const [results, setResults] = useState<LocationResult[]>([]);
     const [loading, setLoading] = useState(false);
@@ -107,7 +109,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({ value, onChange }) => {
             <div className="relative w-full">
                 <input
                     className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none pl-10"
-                    placeholder="Search for an address (e.g. Times Square, NY)"
+                    placeholder={t('locationPicker.searchPlaceholder')}
                     value={query}
                     onChange={(e) => {
                         setQuery(e.target.value);
@@ -165,7 +167,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({ value, onChange }) => {
             </div>
 
             {!position && (
-                <p className="text-xs text-gray-500 text-center italic">Search a location to see it on the map</p>
+                <p className="text-xs text-gray-500 text-center italic">{t('locationPicker.searchPrompt')}</p>
             )}
         </div>
     );
